@@ -2032,3 +2032,273 @@
 {"level":"info","message":"GET /api/auth/me","timestamp":"2026-05-20 17:58:37"}
 {"level":"info","message":"GET /api/auth/me","timestamp":"2026-05-20 17:58:37"}
 {"level":"info","message":"[socket] disconnected: WiWXYX4bOD-5ty4OAAAB reason: transport close","timestamp":"2026-05-20 17:58:48"}
+{"level":"info","message":"Initializing server","timestamp":"2026-05-20 18:01:23"}
+{"level":"info","message":"PostgreSQL connected successfully","timestamp":"2026-05-20 18:01:23"}
+{"level":"info","message":"[socket] Socket.io initialized","timestamp":"2026-05-20 18:01:23"}
+{"level":"info","message":"Server started successfully","timestamp":"2026-05-20 18:01:23"}
+{"level":"info","message":"Server is listening on port http://localhost:4000","timestamp":"2026-05-20 18:01:23"}
+{"level":"info","message":"OPTIONS /api/auth/login","timestamp":"2026-05-20 18:01:35"}
+{"level":"info","message":"POST /api/auth/login","timestamp":"2026-05-20 18:01:35"}
+{"level":"info","message":"OPTIONS /api/polls/me","timestamp":"2026-05-20 18:01:36"}
+{"level":"info","message":"OPTIONS /api/polls/me","timestamp":"2026-05-20 18:01:36"}
+{"level":"info","message":"GET /api/polls/me","timestamp":"2026-05-20 18:01:36"}
+{"level":"info","message":"GET /api/polls/me","timestamp":"2026-05-20 18:01:36"}
+{"level":"info","message":"Initializing server","timestamp":"2026-05-20 18:12:31"}
+{"level":"info","message":"PostgreSQL connected successfully","timestamp":"2026-05-20 18:12:31"}
+{"level":"info","message":"[socket] Socket.io initialized","timestamp":"2026-05-20 18:12:31"}
+{"level":"info","message":"Server started successfully","timestamp":"2026-05-20 18:12:31"}
+{"level":"info","message":"Server is listening on port http://localhost:4000","timestamp":"2026-05-20 18:12:31"}
+{"level":"info","message":"OPTIONS /api/auth/login","timestamp":"2026-05-20 18:12:40"}
+{"level":"info","message":"POST /api/auth/login","timestamp":"2026-05-20 18:12:40"}
+{"level":"info","message":"OPTIONS /api/polls/me","timestamp":"2026-05-20 18:12:40"}
+{"level":"info","message":"OPTIONS /api/polls/me","timestamp":"2026-05-20 18:12:40"}
+{"level":"info","message":"GET /api/polls/me","timestamp":"2026-05-20 18:12:40"}
+{"level":"info","message":"GET /api/polls/me","timestamp":"2026-05-20 18:12:40"}
+{"level":"info","message":"OPTIONS /api/auth/me","timestamp":"2026-05-20 18:12:49"}
+{"level":"info","message":"OPTIONS /api/auth/me","timestamp":"2026-05-20 18:12:49"}
+{"level":"info","message":"GET /api/auth/me","timestamp":"2026-05-20 18:12:49"}
+{"level":"info","message":"GET /api/auth/me","timestamp":"2026-05-20 18:12:49"}
+{"level":"info","message":"[socket] connected: qS8saEDMTUcZtAiEAAAC user: 3a9a7bf6-b78f-42b8-8ef0-a92b44c2b732","timestamp":"2026-05-20 18:12:49"}
+{"level":"info","message":"Initializing server","timestamp":"2026-05-20 18:14:33"}
+{"level":"info","message":"PostgreSQL connected successfully","timestamp":"2026-05-20 18:14:33"}
+{"level":"info","message":"[socket] Socket.io initialized","timestamp":"2026-05-20 18:14:33"}
+{"level":"info","message":"Server started successfully","timestamp":"2026-05-20 18:14:33"}
+{"level":"info","message":"Server is listening on port http://localhost:4000","timestamp":"2026-05-20 18:14:33"}
+{"level":"info","message":"[socket] connected: GeTTqcCRYL-Z3JWhAAAB user: 3a9a7bf6-b78f-42b8-8ef0-a92b44c2b732","timestamp":"2026-05-20 18:14:33"}
+{"level":"info","message":"[socket] disconnected: GeTTqcCRYL-Z3JWhAAAB reason: transport close","timestamp":"2026-05-20 18:14:34"}
+{"level":"info","message":"OPTIONS /api/auth/me","timestamp":"2026-05-20 18:14:36"}
+{"level":"info","message":"OPTIONS /api/auth/me","timestamp":"2026-05-20 18:14:36"}
+{"level":"info","message":"GET /api/auth/me","timestamp":"2026-05-20 18:14:36"}
+{"level":"info","message":"GET /api/auth/me","timestamp":"2026-05-20 18:14:36"}
+{"level":"info","message":"[socket] connected: qGyCLJSU-FIKyHv_AAAE user: 3a9a7bf6-b78f-42b8-8ef0-a92b44c2b732","timestamp":"2026-05-20 18:14:36"}
+{"level":"info","message":"OPTIONS /api/auth/login","timestamp":"2026-05-20 18:14:45"}
+{"level":"info","message":"POST /api/auth/login","timestamp":"2026-05-20 18:14:45"}
+{"level":"info","message":"OPTIONS /api/polls/me","timestamp":"2026-05-20 18:14:46"}
+{"level":"info","message":"OPTIONS /api/polls/me","timestamp":"2026-05-20 18:14:46"}
+{"level":"info","message":"GET /api/polls/me","timestamp":"2026-05-20 18:14:46"}
+{"level":"info","message":"GET /api/polls/me","timestamp":"2026-05-20 18:14:46"}
+{"level":"info","message":"OPTIONS /api/polls","timestamp":"2026-05-20 18:15:18"}
+{"level":"info","message":"POST /api/polls","timestamp":"2026-05-20 18:15:18"}
+{"level":"info","message":"OPTIONS /api/polls/aae3eefd-633a-435a-805e-165b01b00389/publish","timestamp":"2026-05-20 18:15:18"}
+{"level":"info","message":"PATCH /api/polls/aae3eefd-633a-435a-805e-165b01b00389/publish","timestamp":"2026-05-20 18:15:18"}
+{"level":"info","message":"[socket] qGyCLJSU-FIKyHv_AAAE joined room poll:aae3eefd-633a-435a-805e-165b01b00389","timestamp":"2026-05-20 18:15:18"}
+{"level":"info","message":"[socket] qGyCLJSU-FIKyHv_AAAE left room poll:aae3eefd-633a-435a-805e-165b01b00389","timestamp":"2026-05-20 18:15:18"}
+{"level":"info","message":"[socket] qGyCLJSU-FIKyHv_AAAE joined room poll:aae3eefd-633a-435a-805e-165b01b00389","timestamp":"2026-05-20 18:15:18"}
+{"level":"info","message":"OPTIONS /api/polls/aae3eefd-633a-435a-805e-165b01b00389","timestamp":"2026-05-20 18:15:18"}
+{"level":"info","message":"OPTIONS /api/polls/aae3eefd-633a-435a-805e-165b01b00389/summary","timestamp":"2026-05-20 18:15:18"}
+{"level":"info","message":"GET /api/polls/aae3eefd-633a-435a-805e-165b01b00389","timestamp":"2026-05-20 18:15:18"}
+{"level":"info","message":"OPTIONS /api/polls/aae3eefd-633a-435a-805e-165b01b00389","timestamp":"2026-05-20 18:15:18"}
+{"level":"info","message":"OPTIONS /api/polls/aae3eefd-633a-435a-805e-165b01b00389/summary","timestamp":"2026-05-20 18:15:18"}
+{"level":"info","message":"GET /api/polls/aae3eefd-633a-435a-805e-165b01b00389/summary","timestamp":"2026-05-20 18:15:18"}
+{"level":"info","message":"GET /api/polls/aae3eefd-633a-435a-805e-165b01b00389","timestamp":"2026-05-20 18:15:18"}
+{"level":"info","message":"GET /api/polls/aae3eefd-633a-435a-805e-165b01b00389/summary","timestamp":"2026-05-20 18:15:18"}
+{"level":"info","message":"OPTIONS /api/polls/aae3eefd-633a-435a-805e-165b01b00389","timestamp":"2026-05-20 18:15:25"}
+{"level":"info","message":"OPTIONS /api/auth/me","timestamp":"2026-05-20 18:15:25"}
+{"level":"info","message":"OPTIONS /api/polls/aae3eefd-633a-435a-805e-165b01b00389","timestamp":"2026-05-20 18:15:25"}
+{"level":"info","message":"OPTIONS /api/auth/me","timestamp":"2026-05-20 18:15:25"}
+{"level":"info","message":"GET /api/polls/aae3eefd-633a-435a-805e-165b01b00389","timestamp":"2026-05-20 18:15:25"}
+{"level":"info","message":"GET /api/auth/me","timestamp":"2026-05-20 18:15:25"}
+{"level":"info","message":"GET /api/polls/aae3eefd-633a-435a-805e-165b01b00389","timestamp":"2026-05-20 18:15:25"}
+{"level":"info","message":"GET /api/auth/me","timestamp":"2026-05-20 18:15:25"}
+{"level":"info","message":"[socket] connected: N96F1rhs9Px4T2mSAAAH user: 3a9a7bf6-b78f-42b8-8ef0-a92b44c2b732","timestamp":"2026-05-20 18:15:26"}
+{"level":"info","message":"OPTIONS /api/polls/aae3eefd-633a-435a-805e-165b01b00389/vote","timestamp":"2026-05-20 18:15:28"}
+{"level":"info","message":"POST /api/polls/aae3eefd-633a-435a-805e-165b01b00389/vote","timestamp":"2026-05-20 18:15:28"}
+{"level":"info","message":"Initializing server","timestamp":"2026-05-20 18:20:24"}
+{"level":"info","message":"PostgreSQL connected successfully","timestamp":"2026-05-20 18:20:24"}
+{"level":"info","message":"[socket] Socket.io initialized","timestamp":"2026-05-20 18:20:24"}
+{"level":"info","message":"Server started successfully","timestamp":"2026-05-20 18:20:24"}
+{"level":"info","message":"Server is listening on port http://localhost:4000","timestamp":"2026-05-20 18:20:24"}
+{"level":"info","message":"OPTIONS /api/auth/me","timestamp":"2026-05-20 18:20:45"}
+{"level":"info","message":"OPTIONS /api/auth/me","timestamp":"2026-05-20 18:20:45"}
+{"level":"info","message":"GET /api/auth/me","timestamp":"2026-05-20 18:20:45"}
+{"level":"info","message":"GET /api/auth/me","timestamp":"2026-05-20 18:20:45"}
+{"level":"info","message":"[socket] connected: cR29E1o5MiJuwy95AAAC user: 3a9a7bf6-b78f-42b8-8ef0-a92b44c2b732","timestamp":"2026-05-20 18:20:45"}
+{"level":"info","message":"OPTIONS /api/auth/login","timestamp":"2026-05-20 18:21:05"}
+{"level":"info","message":"POST /api/auth/login","timestamp":"2026-05-20 18:21:05"}
+{"level":"info","message":"OPTIONS /api/polls/me","timestamp":"2026-05-20 18:21:06"}
+{"level":"info","message":"OPTIONS /api/polls/me","timestamp":"2026-05-20 18:21:06"}
+{"level":"info","message":"GET /api/polls/me","timestamp":"2026-05-20 18:21:06"}
+{"level":"info","message":"GET /api/polls/me","timestamp":"2026-05-20 18:21:06"}
+{"level":"info","message":"OPTIONS /api/polls/aae3eefd-633a-435a-805e-165b01b00389","timestamp":"2026-05-20 18:21:09"}
+{"level":"info","message":"DELETE /api/polls/aae3eefd-633a-435a-805e-165b01b00389","timestamp":"2026-05-20 18:21:10"}
+{"level":"info","message":"DELETE /api/polls/aae3eefd-633a-435a-805e-165b01b00389","timestamp":"2026-05-20 18:21:13"}
+{"level":"info","message":"OPTIONS /api/polls/aae3eefd-633a-435a-805e-165b01b00389","timestamp":"2026-05-20 18:21:16"}
+{"level":"info","message":"DELETE /api/polls/aae3eefd-633a-435a-805e-165b01b00389","timestamp":"2026-05-20 18:21:16"}
+{"level":"info","message":"[socket] cR29E1o5MiJuwy95AAAC joined room poll:aae3eefd-633a-435a-805e-165b01b00389","timestamp":"2026-05-20 18:21:18"}
+{"level":"info","message":"[socket] cR29E1o5MiJuwy95AAAC left room poll:aae3eefd-633a-435a-805e-165b01b00389","timestamp":"2026-05-20 18:21:18"}
+{"level":"info","message":"[socket] cR29E1o5MiJuwy95AAAC joined room poll:aae3eefd-633a-435a-805e-165b01b00389","timestamp":"2026-05-20 18:21:18"}
+{"level":"info","message":"GET /api/polls/aae3eefd-633a-435a-805e-165b01b00389","timestamp":"2026-05-20 18:21:18"}
+{"level":"info","message":"OPTIONS /api/polls/aae3eefd-633a-435a-805e-165b01b00389/summary","timestamp":"2026-05-20 18:21:18"}
+{"level":"info","message":"OPTIONS /api/polls/aae3eefd-633a-435a-805e-165b01b00389/summary","timestamp":"2026-05-20 18:21:18"}
+{"level":"info","message":"GET /api/polls/aae3eefd-633a-435a-805e-165b01b00389/summary","timestamp":"2026-05-20 18:21:18"}
+{"level":"info","message":"GET /api/polls/aae3eefd-633a-435a-805e-165b01b00389","timestamp":"2026-05-20 18:21:18"}
+{"level":"info","message":"GET /api/polls/aae3eefd-633a-435a-805e-165b01b00389/summary","timestamp":"2026-05-20 18:21:18"}
+{"level":"info","message":"[socket] cR29E1o5MiJuwy95AAAC left room poll:aae3eefd-633a-435a-805e-165b01b00389","timestamp":"2026-05-20 18:21:22"}
+{"level":"info","message":"OPTIONS /api/polls/me","timestamp":"2026-05-20 18:21:22"}
+{"level":"info","message":"OPTIONS /api/polls/me","timestamp":"2026-05-20 18:21:22"}
+{"level":"info","message":"GET /api/polls/me","timestamp":"2026-05-20 18:21:22"}
+{"level":"info","message":"GET /api/polls/me","timestamp":"2026-05-20 18:21:22"}
+{"level":"info","message":"[socket] disconnected: cR29E1o5MiJuwy95AAAC reason: transport close","timestamp":"2026-05-20 18:21:24"}
+{"level":"info","message":"GET /api/polls/me","timestamp":"2026-05-20 18:21:24"}
+{"level":"info","message":"OPTIONS /api/auth/me","timestamp":"2026-05-20 18:21:24"}
+{"level":"info","message":"OPTIONS /api/auth/me","timestamp":"2026-05-20 18:21:24"}
+{"level":"info","message":"OPTIONS /api/auth/me","timestamp":"2026-05-20 18:21:24"}
+{"level":"info","message":"OPTIONS /api/auth/me","timestamp":"2026-05-20 18:21:24"}
+{"level":"info","message":"GET /api/polls/me","timestamp":"2026-05-20 18:21:24"}
+{"level":"info","message":"GET /api/auth/me","timestamp":"2026-05-20 18:21:24"}
+{"level":"info","message":"GET /api/auth/me","timestamp":"2026-05-20 18:21:24"}
+{"level":"info","message":"GET /api/auth/me","timestamp":"2026-05-20 18:21:24"}
+{"level":"info","message":"GET /api/auth/me","timestamp":"2026-05-20 18:21:24"}
+{"level":"info","message":"GET /api/polls/me","timestamp":"2026-05-20 18:21:24"}
+{"level":"info","message":"GET /api/polls/me","timestamp":"2026-05-20 18:21:24"}
+{"level":"info","message":"[socket] connected: rGCzwAZi3wH6SJIFAAAF user: 3a9a7bf6-b78f-42b8-8ef0-a92b44c2b732","timestamp":"2026-05-20 18:21:24"}
+{"level":"info","message":"OPTIONS /api/polls/aae3eefd-633a-435a-805e-165b01b00389","timestamp":"2026-05-20 18:21:28"}
+{"level":"info","message":"DELETE /api/polls/aae3eefd-633a-435a-805e-165b01b00389","timestamp":"2026-05-20 18:21:28"}
+{"level":"info","message":"OPTIONS /api/polls/aae3eefd-633a-435a-805e-165b01b00389","timestamp":"2026-05-20 18:21:51"}
+{"level":"info","message":"DELETE /api/polls/aae3eefd-633a-435a-805e-165b01b00389","timestamp":"2026-05-20 18:21:51"}
+{"level":"info","message":"OPTIONS /api/polls","timestamp":"2026-05-20 18:22:17"}
+{"level":"info","message":"POST /api/polls","timestamp":"2026-05-20 18:22:17"}
+{"level":"info","message":"OPTIONS /api/polls/a34085ff-f717-4c37-b2f4-3fe32a4876a0/publish","timestamp":"2026-05-20 18:22:17"}
+{"level":"info","message":"PATCH /api/polls/a34085ff-f717-4c37-b2f4-3fe32a4876a0/publish","timestamp":"2026-05-20 18:22:17"}
+{"level":"info","message":"[socket] rGCzwAZi3wH6SJIFAAAF joined room poll:a34085ff-f717-4c37-b2f4-3fe32a4876a0","timestamp":"2026-05-20 18:22:17"}
+{"level":"info","message":"OPTIONS /api/polls/a34085ff-f717-4c37-b2f4-3fe32a4876a0","timestamp":"2026-05-20 18:22:17"}
+{"level":"info","message":"OPTIONS /api/polls/a34085ff-f717-4c37-b2f4-3fe32a4876a0/summary","timestamp":"2026-05-20 18:22:17"}
+{"level":"info","message":"OPTIONS /api/polls/a34085ff-f717-4c37-b2f4-3fe32a4876a0","timestamp":"2026-05-20 18:22:17"}
+{"level":"info","message":"OPTIONS /api/polls/a34085ff-f717-4c37-b2f4-3fe32a4876a0/summary","timestamp":"2026-05-20 18:22:17"}
+{"level":"info","message":"[socket] rGCzwAZi3wH6SJIFAAAF left room poll:a34085ff-f717-4c37-b2f4-3fe32a4876a0","timestamp":"2026-05-20 18:22:17"}
+{"level":"info","message":"[socket] rGCzwAZi3wH6SJIFAAAF joined room poll:a34085ff-f717-4c37-b2f4-3fe32a4876a0","timestamp":"2026-05-20 18:22:17"}
+{"level":"info","message":"GET /api/polls/a34085ff-f717-4c37-b2f4-3fe32a4876a0","timestamp":"2026-05-20 18:22:17"}
+{"level":"info","message":"GET /api/polls/a34085ff-f717-4c37-b2f4-3fe32a4876a0/summary","timestamp":"2026-05-20 18:22:17"}
+{"level":"info","message":"GET /api/polls/a34085ff-f717-4c37-b2f4-3fe32a4876a0","timestamp":"2026-05-20 18:22:17"}
+{"level":"info","message":"GET /api/polls/a34085ff-f717-4c37-b2f4-3fe32a4876a0/summary","timestamp":"2026-05-20 18:22:17"}
+{"level":"info","message":"OPTIONS /api/polls/a34085ff-f717-4c37-b2f4-3fe32a4876a0","timestamp":"2026-05-20 18:22:25"}
+{"level":"info","message":"OPTIONS /api/auth/me","timestamp":"2026-05-20 18:22:25"}
+{"level":"info","message":"OPTIONS /api/polls/a34085ff-f717-4c37-b2f4-3fe32a4876a0","timestamp":"2026-05-20 18:22:25"}
+{"level":"info","message":"OPTIONS /api/auth/me","timestamp":"2026-05-20 18:22:25"}
+{"level":"info","message":"GET /api/polls/a34085ff-f717-4c37-b2f4-3fe32a4876a0","timestamp":"2026-05-20 18:22:25"}
+{"level":"info","message":"GET /api/auth/me","timestamp":"2026-05-20 18:22:25"}
+{"level":"info","message":"GET /api/polls/a34085ff-f717-4c37-b2f4-3fe32a4876a0","timestamp":"2026-05-20 18:22:25"}
+{"level":"info","message":"GET /api/auth/me","timestamp":"2026-05-20 18:22:25"}
+{"level":"info","message":"[socket] connected: 6MDO6-wtf03hECWFAAAI user: 3a9a7bf6-b78f-42b8-8ef0-a92b44c2b732","timestamp":"2026-05-20 18:22:25"}
+{"level":"info","message":"OPTIONS /api/polls/a34085ff-f717-4c37-b2f4-3fe32a4876a0/vote","timestamp":"2026-05-20 18:22:30"}
+{"level":"info","message":"POST /api/polls/a34085ff-f717-4c37-b2f4-3fe32a4876a0/vote","timestamp":"2026-05-20 18:22:30"}
+{"level":"info","message":"OPTIONS /api/polls/a34085ff-f717-4c37-b2f4-3fe32a4876a0","timestamp":"2026-05-20 18:22:37"}
+{"level":"info","message":"OPTIONS /api/auth/me","timestamp":"2026-05-20 18:22:37"}
+{"level":"info","message":"OPTIONS /api/polls/a34085ff-f717-4c37-b2f4-3fe32a4876a0","timestamp":"2026-05-20 18:22:37"}
+{"level":"info","message":"OPTIONS /api/auth/me","timestamp":"2026-05-20 18:22:37"}
+{"level":"info","message":"GET /api/polls/a34085ff-f717-4c37-b2f4-3fe32a4876a0","timestamp":"2026-05-20 18:22:37"}
+{"level":"info","message":"GET /api/auth/me","timestamp":"2026-05-20 18:22:37"}
+{"level":"info","message":"GET /api/polls/a34085ff-f717-4c37-b2f4-3fe32a4876a0","timestamp":"2026-05-20 18:22:37"}
+{"level":"info","message":"GET /api/auth/me","timestamp":"2026-05-20 18:22:37"}
+{"level":"info","message":"[socket] connected: uYR-0q3aoSz8RckLAAAL user: 3a9a7bf6-b78f-42b8-8ef0-a92b44c2b732","timestamp":"2026-05-20 18:22:37"}
+{"level":"info","message":"OPTIONS /api/polls/a34085ff-f717-4c37-b2f4-3fe32a4876a0/vote","timestamp":"2026-05-20 18:22:40"}
+{"level":"info","message":"POST /api/polls/a34085ff-f717-4c37-b2f4-3fe32a4876a0/vote","timestamp":"2026-05-20 18:22:40"}
+{"level":"info","message":"POST /api/polls/a34085ff-f717-4c37-b2f4-3fe32a4876a0/vote","timestamp":"2026-05-20 18:22:43"}
+{"level":"info","message":"GET /api/polls/a34085ff-f717-4c37-b2f4-3fe32a4876a0","timestamp":"2026-05-20 18:22:53"}
+{"level":"info","message":"GET /api/auth/me","timestamp":"2026-05-20 18:22:53"}
+{"level":"info","message":"GET /api/auth/me","timestamp":"2026-05-20 18:22:53"}
+{"level":"info","message":"GET /api/polls/a34085ff-f717-4c37-b2f4-3fe32a4876a0","timestamp":"2026-05-20 18:22:53"}
+{"level":"info","message":"OPTIONS /api/polls/a34085ff-f717-4c37-b2f4-3fe32a4876a0/vote","timestamp":"2026-05-20 18:22:55"}
+{"level":"info","message":"POST /api/polls/a34085ff-f717-4c37-b2f4-3fe32a4876a0/vote","timestamp":"2026-05-20 18:22:55"}
+{"level":"info","message":"OPTIONS /api/polls/a34085ff-f717-4c37-b2f4-3fe32a4876a0","timestamp":"2026-05-20 18:23:05"}
+{"level":"info","message":"OPTIONS /api/auth/me","timestamp":"2026-05-20 18:23:05"}
+{"level":"info","message":"OPTIONS /api/polls/a34085ff-f717-4c37-b2f4-3fe32a4876a0","timestamp":"2026-05-20 18:23:05"}
+{"level":"info","message":"OPTIONS /api/auth/me","timestamp":"2026-05-20 18:23:05"}
+{"level":"info","message":"GET /api/polls/a34085ff-f717-4c37-b2f4-3fe32a4876a0","timestamp":"2026-05-20 18:23:05"}
+{"level":"info","message":"GET /api/auth/me","timestamp":"2026-05-20 18:23:05"}
+{"level":"info","message":"GET /api/auth/me","timestamp":"2026-05-20 18:23:05"}
+{"level":"info","message":"GET /api/polls/a34085ff-f717-4c37-b2f4-3fe32a4876a0","timestamp":"2026-05-20 18:23:05"}
+{"level":"info","message":"OPTIONS /api/polls/a34085ff-f717-4c37-b2f4-3fe32a4876a0/vote","timestamp":"2026-05-20 18:23:08"}
+{"level":"info","message":"POST /api/polls/a34085ff-f717-4c37-b2f4-3fe32a4876a0/vote","timestamp":"2026-05-20 18:23:08"}
+{"level":"info","message":"OPTIONS /api/polls/a34085ff-f717-4c37-b2f4-3fe32a4876a0/close","timestamp":"2026-05-20 18:23:19"}
+{"level":"info","message":"PATCH /api/polls/a34085ff-f717-4c37-b2f4-3fe32a4876a0/close","timestamp":"2026-05-20 18:23:19"}
+{"level":"info","message":"[socket] rGCzwAZi3wH6SJIFAAAF left room poll:a34085ff-f717-4c37-b2f4-3fe32a4876a0","timestamp":"2026-05-20 18:23:21"}
+{"level":"info","message":"OPTIONS /api/polls/me","timestamp":"2026-05-20 18:23:21"}
+{"level":"info","message":"OPTIONS /api/polls/me","timestamp":"2026-05-20 18:23:21"}
+{"level":"info","message":"GET /api/polls/me","timestamp":"2026-05-20 18:23:21"}
+{"level":"info","message":"GET /api/polls/me","timestamp":"2026-05-20 18:23:21"}
+{"level":"info","message":"OPTIONS /api/polls/a34085ff-f717-4c37-b2f4-3fe32a4876a0","timestamp":"2026-05-20 18:23:25"}
+{"level":"info","message":"DELETE /api/polls/a34085ff-f717-4c37-b2f4-3fe32a4876a0","timestamp":"2026-05-20 18:23:25"}
+{"level":"info","message":"[socket] rGCzwAZi3wH6SJIFAAAF joined room poll:aae3eefd-633a-435a-805e-165b01b00389","timestamp":"2026-05-20 18:23:27"}
+{"level":"info","message":"[socket] rGCzwAZi3wH6SJIFAAAF left room poll:aae3eefd-633a-435a-805e-165b01b00389","timestamp":"2026-05-20 18:23:27"}
+{"level":"info","message":"[socket] rGCzwAZi3wH6SJIFAAAF joined room poll:aae3eefd-633a-435a-805e-165b01b00389","timestamp":"2026-05-20 18:23:27"}
+{"level":"info","message":"OPTIONS /api/polls/aae3eefd-633a-435a-805e-165b01b00389","timestamp":"2026-05-20 18:23:27"}
+{"level":"info","message":"OPTIONS /api/polls/aae3eefd-633a-435a-805e-165b01b00389/summary","timestamp":"2026-05-20 18:23:27"}
+{"level":"info","message":"OPTIONS /api/polls/aae3eefd-633a-435a-805e-165b01b00389","timestamp":"2026-05-20 18:23:27"}
+{"level":"info","message":"OPTIONS /api/polls/aae3eefd-633a-435a-805e-165b01b00389/summary","timestamp":"2026-05-20 18:23:27"}
+{"level":"info","message":"GET /api/polls/aae3eefd-633a-435a-805e-165b01b00389","timestamp":"2026-05-20 18:23:27"}
+{"level":"info","message":"GET /api/polls/aae3eefd-633a-435a-805e-165b01b00389/summary","timestamp":"2026-05-20 18:23:27"}
+{"level":"info","message":"GET /api/polls/aae3eefd-633a-435a-805e-165b01b00389","timestamp":"2026-05-20 18:23:27"}
+{"level":"info","message":"GET /api/polls/aae3eefd-633a-435a-805e-165b01b00389/summary","timestamp":"2026-05-20 18:23:27"}
+{"level":"info","message":"OPTIONS /api/polls/aae3eefd-633a-435a-805e-165b01b00389/close","timestamp":"2026-05-20 18:23:29"}
+{"level":"info","message":"PATCH /api/polls/aae3eefd-633a-435a-805e-165b01b00389/close","timestamp":"2026-05-20 18:23:29"}
+{"level":"info","message":"[socket] rGCzwAZi3wH6SJIFAAAF left room poll:aae3eefd-633a-435a-805e-165b01b00389","timestamp":"2026-05-20 18:23:30"}
+{"level":"info","message":"OPTIONS /api/polls/me","timestamp":"2026-05-20 18:23:30"}
+{"level":"info","message":"OPTIONS /api/polls/me","timestamp":"2026-05-20 18:23:30"}
+{"level":"info","message":"GET /api/polls/me","timestamp":"2026-05-20 18:23:30"}
+{"level":"info","message":"GET /api/polls/me","timestamp":"2026-05-20 18:23:30"}
+{"level":"info","message":"OPTIONS /api/polls/aae3eefd-633a-435a-805e-165b01b00389","timestamp":"2026-05-20 18:23:34"}
+{"level":"info","message":"DELETE /api/polls/aae3eefd-633a-435a-805e-165b01b00389","timestamp":"2026-05-20 18:23:34"}
+{"level":"info","message":"[socket] rGCzwAZi3wH6SJIFAAAF joined room poll:a34085ff-f717-4c37-b2f4-3fe32a4876a0","timestamp":"2026-05-20 18:23:46"}
+{"level":"info","message":"[socket] rGCzwAZi3wH6SJIFAAAF left room poll:a34085ff-f717-4c37-b2f4-3fe32a4876a0","timestamp":"2026-05-20 18:23:46"}
+{"level":"info","message":"[socket] rGCzwAZi3wH6SJIFAAAF joined room poll:a34085ff-f717-4c37-b2f4-3fe32a4876a0","timestamp":"2026-05-20 18:23:46"}
+{"level":"info","message":"OPTIONS /api/polls/a34085ff-f717-4c37-b2f4-3fe32a4876a0","timestamp":"2026-05-20 18:23:46"}
+{"level":"info","message":"OPTIONS /api/polls/a34085ff-f717-4c37-b2f4-3fe32a4876a0/summary","timestamp":"2026-05-20 18:23:46"}
+{"level":"info","message":"OPTIONS /api/polls/a34085ff-f717-4c37-b2f4-3fe32a4876a0","timestamp":"2026-05-20 18:23:46"}
+{"level":"info","message":"OPTIONS /api/polls/a34085ff-f717-4c37-b2f4-3fe32a4876a0/summary","timestamp":"2026-05-20 18:23:46"}
+{"level":"info","message":"GET /api/polls/a34085ff-f717-4c37-b2f4-3fe32a4876a0","timestamp":"2026-05-20 18:23:46"}
+{"level":"info","message":"GET /api/polls/a34085ff-f717-4c37-b2f4-3fe32a4876a0/summary","timestamp":"2026-05-20 18:23:46"}
+{"level":"info","message":"GET /api/polls/a34085ff-f717-4c37-b2f4-3fe32a4876a0","timestamp":"2026-05-20 18:23:46"}
+{"level":"info","message":"GET /api/polls/a34085ff-f717-4c37-b2f4-3fe32a4876a0/summary","timestamp":"2026-05-20 18:23:46"}
+{"level":"info","message":"[socket] rGCzwAZi3wH6SJIFAAAF left room poll:a34085ff-f717-4c37-b2f4-3fe32a4876a0","timestamp":"2026-05-20 18:23:55"}
+{"level":"info","message":"OPTIONS /api/polls/me","timestamp":"2026-05-20 18:23:55"}
+{"level":"info","message":"OPTIONS /api/polls/me","timestamp":"2026-05-20 18:23:55"}
+{"level":"info","message":"GET /api/polls/me","timestamp":"2026-05-20 18:23:55"}
+{"level":"info","message":"GET /api/polls/me","timestamp":"2026-05-20 18:23:55"}
+{"level":"info","message":"[socket] rGCzwAZi3wH6SJIFAAAF joined room poll:a34085ff-f717-4c37-b2f4-3fe32a4876a0","timestamp":"2026-05-20 18:23:56"}
+{"level":"info","message":"[socket] rGCzwAZi3wH6SJIFAAAF left room poll:a34085ff-f717-4c37-b2f4-3fe32a4876a0","timestamp":"2026-05-20 18:23:56"}
+{"level":"info","message":"[socket] rGCzwAZi3wH6SJIFAAAF joined room poll:a34085ff-f717-4c37-b2f4-3fe32a4876a0","timestamp":"2026-05-20 18:23:56"}
+{"level":"info","message":"OPTIONS /api/polls/a34085ff-f717-4c37-b2f4-3fe32a4876a0","timestamp":"2026-05-20 18:23:56"}
+{"level":"info","message":"OPTIONS /api/polls/a34085ff-f717-4c37-b2f4-3fe32a4876a0/summary","timestamp":"2026-05-20 18:23:56"}
+{"level":"info","message":"OPTIONS /api/polls/a34085ff-f717-4c37-b2f4-3fe32a4876a0","timestamp":"2026-05-20 18:23:56"}
+{"level":"info","message":"OPTIONS /api/polls/a34085ff-f717-4c37-b2f4-3fe32a4876a0/summary","timestamp":"2026-05-20 18:23:56"}
+{"level":"info","message":"GET /api/polls/a34085ff-f717-4c37-b2f4-3fe32a4876a0","timestamp":"2026-05-20 18:23:56"}
+{"level":"info","message":"GET /api/polls/a34085ff-f717-4c37-b2f4-3fe32a4876a0/summary","timestamp":"2026-05-20 18:23:56"}
+{"level":"info","message":"GET /api/polls/a34085ff-f717-4c37-b2f4-3fe32a4876a0","timestamp":"2026-05-20 18:23:56"}
+{"level":"info","message":"GET /api/polls/a34085ff-f717-4c37-b2f4-3fe32a4876a0/summary","timestamp":"2026-05-20 18:23:56"}
+{"level":"info","message":"[socket] rGCzwAZi3wH6SJIFAAAF left room poll:a34085ff-f717-4c37-b2f4-3fe32a4876a0","timestamp":"2026-05-20 18:23:58"}
+{"level":"info","message":"OPTIONS /api/polls/me","timestamp":"2026-05-20 18:24:02"}
+{"level":"info","message":"OPTIONS /api/polls/me","timestamp":"2026-05-20 18:24:02"}
+{"level":"info","message":"GET /api/polls/me","timestamp":"2026-05-20 18:24:02"}
+{"level":"info","message":"GET /api/polls/me","timestamp":"2026-05-20 18:24:02"}
+{"level":"info","message":"[socket] disconnected: rGCzwAZi3wH6SJIFAAAF reason: transport close","timestamp":"2026-05-20 18:24:12"}
+{"level":"info","message":"OPTIONS /api/auth/me","timestamp":"2026-05-20 18:24:13"}
+{"level":"info","message":"OPTIONS /api/auth/me","timestamp":"2026-05-20 18:24:13"}
+{"level":"info","message":"GET /api/auth/me","timestamp":"2026-05-20 18:24:13"}
+{"level":"info","message":"GET /api/auth/me","timestamp":"2026-05-20 18:24:13"}
+{"level":"info","message":"[socket] connected: XnsntPXj6Jl9O_s6AAAQ user: 3a9a7bf6-b78f-42b8-8ef0-a92b44c2b732","timestamp":"2026-05-20 18:24:13"}
+{"level":"info","message":"OPTIONS /api/auth/login","timestamp":"2026-05-20 18:25:54"}
+{"level":"info","message":"POST /api/auth/login","timestamp":"2026-05-20 18:25:54"}
+{"level":"info","message":"OPTIONS /api/polls/me","timestamp":"2026-05-20 18:25:54"}
+{"level":"info","message":"OPTIONS /api/polls/me","timestamp":"2026-05-20 18:25:54"}
+{"level":"info","message":"GET /api/polls/me","timestamp":"2026-05-20 18:25:54"}
+{"level":"info","message":"GET /api/polls/me","timestamp":"2026-05-20 18:25:54"}
+{"level":"info","message":"OPTIONS /api/polls/me","timestamp":"2026-05-20 18:26:04"}
+{"level":"info","message":"OPTIONS /api/polls/me","timestamp":"2026-05-20 18:26:04"}
+{"level":"info","message":"GET /api/polls/me","timestamp":"2026-05-20 18:26:04"}
+{"level":"info","message":"GET /api/polls/me","timestamp":"2026-05-20 18:26:04"}
+{"level":"info","message":"[socket] disconnected: 6MDO6-wtf03hECWFAAAI reason: transport close","timestamp":"2026-05-20 18:27:20"}
+{"level":"info","message":"OPTIONS /api/polls/a34085ff-f717-4c37-b2f4-3fe32a4876a0","timestamp":"2026-05-20 18:27:21"}
+{"level":"info","message":"OPTIONS /api/auth/me","timestamp":"2026-05-20 18:27:21"}
+{"level":"info","message":"OPTIONS /api/polls/a34085ff-f717-4c37-b2f4-3fe32a4876a0","timestamp":"2026-05-20 18:27:21"}
+{"level":"info","message":"OPTIONS /api/auth/me","timestamp":"2026-05-20 18:27:21"}
+{"level":"info","message":"GET /api/polls/a34085ff-f717-4c37-b2f4-3fe32a4876a0","timestamp":"2026-05-20 18:27:21"}
+{"level":"info","message":"GET /api/auth/me","timestamp":"2026-05-20 18:27:21"}
+{"level":"info","message":"GET /api/auth/me","timestamp":"2026-05-20 18:27:21"}
+{"level":"info","message":"GET /api/polls/a34085ff-f717-4c37-b2f4-3fe32a4876a0","timestamp":"2026-05-20 18:27:21"}
+{"level":"info","message":"[socket] connected: fYDFyjO5Y-ecqtOMAAAT user: 3a9a7bf6-b78f-42b8-8ef0-a92b44c2b732","timestamp":"2026-05-20 18:27:21"}
+{"level":"info","message":"[socket] disconnected: fYDFyjO5Y-ecqtOMAAAT reason: transport close","timestamp":"2026-05-20 18:27:24"}
+{"level":"info","message":"GET /api/auth/me","timestamp":"2026-05-20 18:27:24"}
+{"level":"info","message":"GET /api/auth/me","timestamp":"2026-05-20 18:27:24"}
+{"level":"info","message":"[socket] connected: CLuE5Aejors5-w43AAAW user: 3a9a7bf6-b78f-42b8-8ef0-a92b44c2b732","timestamp":"2026-05-20 18:27:24"}
+{"level":"info","message":"[socket] disconnected: uYR-0q3aoSz8RckLAAAL reason: transport close","timestamp":"2026-05-20 18:27:30"}

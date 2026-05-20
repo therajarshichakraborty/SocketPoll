@@ -1,0 +1,164 @@
+import { Link } from "react-router-dom";
+import { BarChart3, Zap, Globe, Shield, ArrowRight, Sun, Moon, Github, Twitter, Linkedin } from "lucide-react";
+import { Button } from "../../components/ui/button";
+import { useThemeStore } from "../../store/theme.store";
+
+export default function LandingPage() {
+  const { theme, toggle } = useThemeStore();
+
+  return (
+    <div className="min-h-screen bg-background relative overflow-hidden flex flex-col">
+      {/* Background Animated Blobs */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <div className="blob bg-primary/20 w-[500px] h-[500px] top-[-10%] left-[-10%] animate-float" />
+        <div className="blob bg-violet-500/20 w-[400px] h-[400px] bottom-[10%] right-[-5%] animate-float-delayed" />
+        <div className="blob bg-indigo-500/10 w-[600px] h-[600px] top-[30%] left-[40%] animate-float" />
+      </div>
+
+      {/* Navigation Bar */}
+      <nav className="glass sticky top-0 z-50 w-full border-b">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-16">
+            <div className="flex items-center gap-2.5">
+              <div className="h-8 w-8 rounded-lg bg-primary flex items-center justify-center shadow-md">
+                <BarChart3 className="h-4 w-4 text-white" />
+              </div>
+              <span className="font-display font-semibold text-xl tracking-tight">
+                Socket<span className="text-primary">Poll</span>
+              </span>
+            </div>
+            <div className="flex items-center gap-4">
+              <Button variant="ghost" size="icon" onClick={toggle} className="rounded-full">
+                {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+              </Button>
+              <Link to="/login">
+                <Button variant="ghost" className="font-medium">
+                  Sign In
+                </Button>
+              </Link>
+              <Link to="/register">
+                <Button className="shadow-lg shadow-primary/25">Get Started</Button>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      {/* Hero Section */}
+      <main className="flex-1 flex flex-col items-center justify-center text-center px-4 sm:px-6 lg:px-8 relative z-10 pt-20 pb-32">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-sm font-medium mb-8 animate-fade-in-up">
+          <span className="relative flex h-2 w-2">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+          </span>
+          Real-time polling is here
+        </div>
+        
+        <h1 className="text-5xl md:text-7xl font-display font-bold tracking-tight mb-6 max-w-4xl animate-fade-in-up" style={{ animationDelay: "100ms" }}>
+          Gather insights <br className="hidden sm:block" />
+          <span className="gradient-text">instantly</span> and beautifully.
+        </h1>
+        
+        <p className="text-lg md:text-xl text-muted-foreground mb-10 max-w-2xl animate-fade-in-up" style={{ animationDelay: "200ms" }}>
+          Create interactive polls in seconds, capture live responses with Socket.io, and analyze data with beautiful, intuitive visualizations.
+        </p>
+
+        <div className="flex flex-col sm:flex-row gap-4 animate-fade-in-up" style={{ animationDelay: "300ms" }}>
+          <Link to="/register">
+            <Button size="lg" className="w-full sm:w-auto text-base h-12 px-8 shadow-xl shadow-primary/20">
+              Start for free <ArrowRight className="ml-2 h-5 w-5" />
+            </Button>
+          </Link>
+          <Link to="/login">
+            <Button size="lg" variant="outline" className="w-full sm:w-auto text-base h-12 px-8 bg-background/50 backdrop-blur-md">
+              View Demo
+            </Button>
+          </Link>
+        </div>
+
+        {/* Feature Highlights */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-24 max-w-5xl w-full animate-fade-in-up" style={{ animationDelay: "400ms" }}>
+          <div className="glass-card p-6 rounded-2xl text-left flex flex-col gap-4">
+            <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center">
+              <Zap className="h-6 w-6 text-primary" />
+            </div>
+            <h3 className="text-xl font-semibold">Lightning Fast</h3>
+            <p className="text-muted-foreground text-sm">Powered by WebSockets, watch the votes roll in live without ever refreshing the page.</p>
+          </div>
+          <div className="glass-card p-6 rounded-2xl text-left flex flex-col gap-4">
+            <div className="h-12 w-12 rounded-xl bg-violet-500/10 flex items-center justify-center">
+              <Globe className="h-6 w-6 text-violet-500" />
+            </div>
+            <h3 className="text-xl font-semibold">Anywhere, Anytime</h3>
+            <p className="text-muted-foreground text-sm">Share your polls seamlessly across any device and gather responses globally.</p>
+          </div>
+          <div className="glass-card p-6 rounded-2xl text-left flex flex-col gap-4">
+            <div className="h-12 w-12 rounded-xl bg-emerald-500/10 flex items-center justify-center">
+              <Shield className="h-6 w-6 text-emerald-500" />
+            </div>
+            <h3 className="text-xl font-semibold">Secure & Private</h3>
+            <p className="text-muted-foreground text-sm">Control who can vote with built-in authentication and anonymous voting options.</p>
+          </div>
+        </div>
+      </main>
+
+      {/* Footer */}
+      <footer className="border-t border-white/10 bg-background/50 backdrop-blur-xl relative z-10 py-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+            <div className="col-span-1 md:col-span-2 space-y-4">
+              <div className="flex items-center gap-2.5">
+                <div className="h-8 w-8 rounded-lg bg-primary flex items-center justify-center shadow-md">
+                  <BarChart3 className="h-4 w-4 text-white" />
+                </div>
+                <span className="font-display font-semibold text-xl tracking-tight">
+                  Socket<span className="text-primary">Poll</span>
+                </span>
+              </div>
+              <p className="text-muted-foreground text-sm max-w-sm leading-relaxed">
+                Empowering teams and creators to gather insights instantly. Fast, secure, and beautiful real-time polling built for the modern web.
+              </p>
+              <div className="flex items-center gap-4 pt-2">
+                <Button variant="ghost" size="icon" className="rounded-full h-10 w-10 text-muted-foreground hover:text-primary">
+                  <Twitter className="h-5 w-5" />
+                </Button>
+                <Button variant="ghost" size="icon" className="rounded-full h-10 w-10 text-muted-foreground hover:text-primary">
+                  <Github className="h-5 w-5" />
+                </Button>
+                <Button variant="ghost" size="icon" className="rounded-full h-10 w-10 text-muted-foreground hover:text-primary">
+                  <Linkedin className="h-5 w-5" />
+                </Button>
+              </div>
+            </div>
+
+            <div>
+              <h4 className="font-semibold mb-4">Product</h4>
+              <ul className="space-y-3 text-sm text-muted-foreground">
+                <li><Link to="#" className="hover:text-primary transition-colors">Features</Link></li>
+                <li><Link to="#" className="hover:text-primary transition-colors">Pricing</Link></li>
+                <li><Link to="#" className="hover:text-primary transition-colors">Security</Link></li>
+                <li><Link to="#" className="hover:text-primary transition-colors">Enterprise</Link></li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 className="font-semibold mb-4">Legal</h4>
+              <ul className="space-y-3 text-sm text-muted-foreground">
+                <li><Link to="#" className="hover:text-primary transition-colors">Privacy Policy</Link></li>
+                <li><Link to="#" className="hover:text-primary transition-colors">Terms of Service</Link></li>
+                <li><Link to="#" className="hover:text-primary transition-colors">Cookie Policy</Link></li>
+              </ul>
+            </div>
+          </div>
+          
+          <div className="border-t border-white/10 mt-12 pt-8 flex flex-col md:flex-row items-center justify-between text-sm text-muted-foreground">
+            <p>© {new Date().getFullYear()} SocketPoll. All rights reserved.</p>
+            <p className="mt-2 md:mt-0 flex items-center gap-1">
+              Made with <span className="text-destructive">♥</span> for Hackathons
+            </p>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}

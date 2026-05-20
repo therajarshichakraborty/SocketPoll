@@ -105,14 +105,15 @@ export default function DashboardPage() {
           },
           { label: "Drafts", value: polls.filter((p) => !p.isPublished).length, icon: Clock },
         ].map((stat) => (
-          <Card key={stat.label} className="p-4">
-            <div className="flex items-center gap-3">
-              <div className="h-9 w-9 rounded-lg bg-primary/10 flex items-center justify-center">
-                <stat.icon className="h-4 w-4 text-primary" />
+          <Card key={stat.label} className="p-4 glass-card relative overflow-hidden group">
+            <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+            <div className="flex items-center gap-3 relative z-10">
+              <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">
+                <stat.icon className="h-5 w-5 text-primary" />
               </div>
               <div>
-                <p className="text-2xl font-semibold">{stat.value}</p>
-                <p className="text-xs text-muted-foreground">{stat.label}</p>
+                <p className="text-2xl font-bold tracking-tight">{stat.value}</p>
+                <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">{stat.label}</p>
               </div>
             </div>
           </Card>
@@ -121,14 +122,16 @@ export default function DashboardPage() {
 
       {/* Poll list */}
       {polls.length === 0 ? (
-        <Card className="p-16 text-center">
-          <BarChart3 className="h-12 w-12 mx-auto text-muted-foreground/40 mb-4" />
-          <h3 className="font-semibold text-lg mb-1">No polls yet</h3>
-          <p className="text-muted-foreground text-sm mb-6">
-            Create your first poll to start collecting responses
+        <Card className="p-16 text-center glass-card border-dashed border-2 border-muted-foreground/20">
+          <div className="h-20 w-20 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-6 shadow-inner">
+            <BarChart3 className="h-10 w-10 text-primary" />
+          </div>
+          <h3 className="font-display font-semibold text-2xl mb-2">No polls yet</h3>
+          <p className="text-muted-foreground mb-8 max-w-sm mx-auto">
+            Ready to gather some insights? Create your very first poll and start collecting responses instantly.
           </p>
-          <Button onClick={() => navigate("/polls/create")}>
-            <Plus className="h-4 w-4" /> Create poll
+          <Button onClick={() => navigate("/polls/create")} size="lg" className="shadow-lg shadow-primary/20">
+            <Plus className="h-5 w-5 mr-2" /> Create your first poll
           </Button>
         </Card>
       ) : (
@@ -138,66 +141,70 @@ export default function DashboardPage() {
             return (
               <Card
                 key={poll.id}
-                className="flex flex-col card-hover cursor-pointer group"
+                className="flex flex-col glass-card card-hover cursor-pointer group relative overflow-hidden"
                 onClick={() => navigate(`/polls/${poll.id}/analytics`)}
               >
-                <CardContent className="p-5 flex flex-col h-full">
-                  <div className="flex items-start justify-between gap-2 mb-3">
-                    <Badge variant={status.variant}>{status.label}</Badge>
+                <div className="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-primary to-violet-500 opacity-50 group-hover:opacity-100 transition-opacity" />
+                <CardContent className="p-6 flex flex-col h-full relative z-10 pl-7">
+                  <div className="flex items-start justify-between gap-2 mb-4">
+                    <Badge variant={status.variant} className="shadow-sm">{status.label}</Badge>
                     <div
-                      className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                      className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-all transform translate-x-2 group-hover:translate-x-0"
                       onClick={(e) => e.stopPropagation()}
                     >
                       <Button
-                        variant="ghost"
+                        variant="secondary"
                         size="icon"
-                        className="h-7 w-7"
+                        className="h-8 w-8 rounded-full shadow-sm"
                         onClick={() => handleCopyLink(poll.id)}
                       >
-                        <Link2 className="h-3.5 w-3.5" />
+                        <Link2 className="h-4 w-4" />
                       </Button>
                       <Button
-                        variant="ghost"
+                        variant="destructive"
                         size="icon"
-                        className="h-7 w-7 text-destructive hover:text-destructive"
+                        className="h-8 w-8 rounded-full shadow-sm bg-destructive/10 text-destructive hover:bg-destructive hover:text-white"
                         onClick={() => handleDelete(poll.id)}
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
+                        <Trash2 className="h-4 w-4" />
                       </Button>
                     </div>
                   </div>
 
-                  <h3 className="font-semibold text-base leading-snug mb-1 line-clamp-2 flex-1">
+                  <h3 className="font-display font-semibold text-lg leading-snug mb-2 line-clamp-2 flex-1 group-hover:text-primary transition-colors">
                     {poll.title}
                   </h3>
                   {poll.description && (
-                    <p className="text-sm text-muted-foreground line-clamp-2 mb-3">
+                    <p className="text-sm text-muted-foreground line-clamp-2 mb-4">
                       {poll.description}
                     </p>
                   )}
 
-                  <Separator className="my-3" />
+                  <Separator className="my-4 opacity-50" />
 
-                  <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                    <span className="flex items-center gap-1">
-                      <BarChart3 className="h-3 w-3" />
-                      {poll.questions?.length || 0} questions
+                  <div className="flex items-center gap-4 text-xs font-medium text-muted-foreground">
+                    <span className="flex items-center gap-1.5">
+                      <BarChart3 className="h-3.5 w-3.5 text-primary/70" />
+                      {poll.questions?.length || 0} qs
                     </span>
-                    <span className="flex items-center gap-1">
+                    <span className="flex items-center gap-1.5">
                       {poll.isAnonymous ? (
-                        <Users className="h-3 w-3" />
+                        <Users className="h-3.5 w-3.5 text-violet-500/70" />
                       ) : (
-                        <Lock className="h-3 w-3" />
+                        <Lock className="h-3.5 w-3.5 text-amber-500/70" />
                       )}
-                      {poll.isAnonymous ? "Anonymous" : "Auth required"}
+                      {poll.isAnonymous ? "Anon" : "Auth"}
                     </span>
-                    <span className="ml-auto">{timeAgo(poll.createdAt)}</span>
+                    <span className="ml-auto flex items-center gap-1.5">
+                      <Clock className="h-3.5 w-3.5 opacity-70" />
+                      {timeAgo(poll.createdAt)}
+                    </span>
                   </div>
 
                   {poll.expiresAt && (
-                    <p className="text-xs text-muted-foreground mt-2 flex items-center gap-1">
+                    <div className="mt-3 text-xs font-medium text-warning flex items-center gap-1.5 bg-warning/10 w-fit px-2 py-1 rounded-md">
                       <Clock className="h-3 w-3" /> Expires {formatDate(poll.expiresAt)}
-                    </p>
+                    </div>
                   )}
                 </CardContent>
               </Card>

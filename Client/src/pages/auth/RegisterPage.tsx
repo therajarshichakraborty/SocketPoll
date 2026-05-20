@@ -40,10 +40,11 @@ export default function RegisterPage() {
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-primary/5 rounded-full blur-3xl" />
+        <div className="blob bg-primary/20 w-[500px] h-[500px] top-[-10%] left-[-10%] animate-float" />
+        <div className="blob bg-violet-500/20 w-[400px] h-[400px] bottom-[10%] right-[-5%] animate-float-delayed" />
       </div>
 
-      <div className="w-full max-w-md animate-fade-in relative">
+      <div className="w-full max-w-md animate-fade-in relative z-10">
         <div className="flex items-center justify-center gap-2.5 mb-8">
           <div className="h-10 w-10 rounded-xl bg-primary flex items-center justify-center shadow-lg">
             <BarChart3 className="h-5 w-5 text-white" />
@@ -53,7 +54,7 @@ export default function RegisterPage() {
           </span>
         </div>
 
-        <Card className="shadow-xl border-border/60">
+        <Card className="glass-card shadow-2xl border-white/20">
           <CardHeader className="pb-4">
             <CardTitle className="text-2xl">Create an account</CardTitle>
             <CardDescription>Start collecting insights in minutes</CardDescription>
