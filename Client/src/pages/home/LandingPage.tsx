@@ -2,6 +2,14 @@ import { Link } from "react-router-dom";
 import { BarChart3, Zap, Globe, Shield, ArrowRight, Sun, Moon, Github, Twitter, Linkedin } from "lucide-react";
 import { Button } from "../../components/ui/button";
 import { useThemeStore } from "../../store/theme.store";
+import { InfoModal } from "../../components/ui/InfoModal";
+
+const genericContent = (
+  <div className="space-y-4">
+    <p>This is a standard informational guide. In a production environment, this would contain detailed legal or product information.</p>
+    <p>We take your privacy and security very seriously. Please contact support if you have any specific inquiries.</p>
+  </div>
+);
 
 export default function LandingPage() {
   const { theme, toggle } = useThemeStore();
@@ -16,9 +24,9 @@ export default function LandingPage() {
       </div>
 
       {/* Navigation Bar */}
-      <nav className="glass sticky top-0 z-50 w-full border-b">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
+      <nav className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[95%] max-w-4xl border border-white/20 bg-background/60 backdrop-blur-xl rounded-full shadow-lg">
+        <div className="px-6 h-14">
+          <div className="flex justify-between items-center h-full">
             <div className="flex items-center gap-2.5">
               <div className="h-8 w-8 rounded-lg bg-primary flex items-center justify-center shadow-md">
                 <BarChart3 className="h-4 w-4 text-white" />
@@ -45,7 +53,7 @@ export default function LandingPage() {
       </nav>
 
       {/* Hero Section */}
-      <main className="flex-1 flex flex-col items-center justify-center text-center px-4 sm:px-6 lg:px-8 relative z-10 pt-20 pb-32">
+      <main className="flex-1 flex flex-col items-center justify-center text-center px-4 sm:px-6 lg:px-8 relative z-10 pt-32 pb-32">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-sm font-medium mb-8 animate-fade-in-up">
           <span className="relative flex h-2 w-2">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
@@ -134,19 +142,19 @@ export default function LandingPage() {
             <div>
               <h4 className="font-semibold mb-4">Product</h4>
               <ul className="space-y-3 text-sm text-muted-foreground">
-                <li><Link to="#" className="hover:text-primary transition-colors">Features</Link></li>
-                <li><Link to="#" className="hover:text-primary transition-colors">Pricing</Link></li>
-                <li><Link to="#" className="hover:text-primary transition-colors">Security</Link></li>
-                <li><Link to="#" className="hover:text-primary transition-colors">Enterprise</Link></li>
+                <li><InfoModal title="Features" content={genericContent} trigger={<button className="hover:text-primary transition-colors cursor-pointer">Features</button>} /></li>
+                <li><Link to="/pricing" className="hover:text-primary transition-colors">Pricing</Link></li>
+                <li><InfoModal title="Security" content={genericContent} trigger={<button className="hover:text-primary transition-colors cursor-pointer">Security</button>} /></li>
+                <li><InfoModal title="Enterprise" content={genericContent} trigger={<button className="hover:text-primary transition-colors cursor-pointer">Enterprise</button>} /></li>
               </ul>
             </div>
 
             <div>
               <h4 className="font-semibold mb-4">Legal</h4>
               <ul className="space-y-3 text-sm text-muted-foreground">
-                <li><Link to="#" className="hover:text-primary transition-colors">Privacy Policy</Link></li>
-                <li><Link to="#" className="hover:text-primary transition-colors">Terms of Service</Link></li>
-                <li><Link to="#" className="hover:text-primary transition-colors">Cookie Policy</Link></li>
+                <li><InfoModal title="Privacy Policy" content={genericContent} trigger={<button className="hover:text-primary transition-colors cursor-pointer">Privacy Policy</button>} /></li>
+                <li><InfoModal title="Terms of Service" content={genericContent} trigger={<button className="hover:text-primary transition-colors cursor-pointer">Terms of Service</button>} /></li>
+                <li><InfoModal title="Cookie Policy" content={genericContent} trigger={<button className="hover:text-primary transition-colors cursor-pointer">Cookie Policy</button>} /></li>
               </ul>
             </div>
           </div>

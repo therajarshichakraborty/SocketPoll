@@ -20,6 +20,7 @@ import CreatePollPage from "./pages/polls/CreatePollPage";
 import VotePage from "./pages/polls/VotePage";
 import AnalyticsPage from "./pages/polls/AnalyticsPage";
 import LandingPage from "./pages/home/LandingPage";
+import PricingPage from "./pages/public/PricingPage";
 
 import { getSocket } from "./lib/socket";
 import { api } from "./lib/axios";
@@ -27,15 +28,16 @@ import { api } from "./lib/axios";
 function AppLayout() {
   const location = useLocation();
 
-  const hideNavbar = location.pathname.startsWith("/poll/") || location.pathname === "/";
+  const hideNavbar = location.pathname.startsWith("/poll/") || location.pathname === "/" || location.pathname === "/pricing";
 
   return (
     <div className="min-h-screen bg-background">
       {!hideNavbar && <Navbar />}
 
-      <main>
+      <main className={!hideNavbar ? "pt-24" : ""}>
         <Routes>
           <Route path="/" element={<LandingPage />} />
+          <Route path="/pricing" element={<PricingPage />} />
 
           <Route path="/login" element={<LoginPage />} />
 
