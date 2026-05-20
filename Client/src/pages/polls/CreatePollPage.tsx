@@ -200,15 +200,6 @@ export default function CreatePollPage() {
                       onChange={(e) => updateQuestion(qi, { question: e.target.value })}
                       className="font-medium"
                     />
-                    <label className="flex items-center gap-2 cursor-pointer select-none">
-                      <input
-                        type="checkbox"
-                        checked={q.isRequired}
-                        onChange={(e) => updateQuestion(qi, { isRequired: e.target.checked })}
-                        className="h-3.5 w-3.5 rounded accent-primary"
-                      />
-                      <span className="text-xs text-muted-foreground">Required</span>
-                    </label>
                   </div>
                   <div className="flex gap-1 shrink-0">
                     <Button

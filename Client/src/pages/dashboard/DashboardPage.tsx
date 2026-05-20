@@ -28,6 +28,7 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [totalVotes, setTotalVotes] = useState(0);
 
+  
   useEffect(() => {
     fetchPolls();
   }, []);
@@ -82,16 +83,50 @@ export default function DashboardPage() {
   return (
     <div className="max-w-6xl mx-auto px-4 py-10">
       {/* Header */}
-      <div className="flex items-start justify-between mb-8">
-        <div>
-          <h1 className="font-display text-3xl font-semibold">
-            Hello, {user?.name?.split(" ")[0]} 👋
-          </h1>
-          <p className="text-muted-foreground mt-1">Manage your polls and view analytics</p>
+      <div className="mb-10 flex flex-col gap-6 rounded-3xl bg-background/60 backdrop-blur-md p-6 shadow-sm md:flex-row md:items-center md:justify-between">
+        {/* Left Content */}
+        <div className="space-y-2">
+          <div className="flex items-center gap-3">
+            <div>
+              <h1 className="font-display text-3xl font-bold tracking-tight text-foreground">
+                Welcome, {user?.name?.split(" ")[0]}
+                <span className="text-4xl ml-2 inline-block animate-waving-hand">👋🏻</span>
+              </h1>
+
+              <p className="mt-1 text-sm text-muted-foreground">
+                Manage your polls, monitor engagement, and track analytics from your dashboard.
+              </p>
+            </div>
+          </div>
+
+          {/* Optional Stats / Status */}
+          <div className="flex flex-wrap items-center gap-3 pt-2 text-xs text-muted-foreground">
+            <span className="rounded-full border px-3 py-1 bg-muted/40">Real-time Insights</span>
+            <span className="rounded-full border px-3 py-1 bg-muted/40">Secure Polling</span>
+            <span className="rounded-full border px-3 py-1 bg-muted/40">Team Collaboration</span>
+          </div>
         </div>
-        <Button onClick={() => navigate("/polls/create")} size="lg">
-          <Plus className="h-4 w-4" /> New Poll
-        </Button>
+
+        {/* Right Action */}
+        <div className="flex items-center gap-3">
+          
+          <Button variant="outline" size="lg" className="rounded-xl"
+          onClick={() => navigate(`/polls/${polls[0].id}/analytics`)}>
+            View Analytics
+          </Button>
+
+          <Button
+            onClick={() => navigate("/polls/create")}
+            size="lg"
+            className="
+        rounded-xl px-5 shadow-md
+        hover:shadow-lg transition-all duration-200
+      "
+          >
+            <Plus className="mr-2 h-4 w-4" />
+            Create New Poll
+          </Button>
+        </div>
       </div>
 
       {/* Stats strip */}
@@ -113,7 +148,9 @@ export default function DashboardPage() {
               </div>
               <div>
                 <p className="text-2xl font-bold tracking-tight">{stat.value}</p>
-                <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">{stat.label}</p>
+                <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">
+                  {stat.label}
+                </p>
               </div>
             </div>
           </Card>
@@ -128,9 +165,14 @@ export default function DashboardPage() {
           </div>
           <h3 className="font-display font-semibold text-2xl mb-2">No polls yet</h3>
           <p className="text-muted-foreground mb-8 max-w-sm mx-auto">
-            Ready to gather some insights? Create your very first poll and start collecting responses instantly.
+            Ready to gather some insights? Create your very first poll and start collecting
+            responses instantly.
           </p>
-          <Button onClick={() => navigate("/polls/create")} size="lg" className="shadow-lg shadow-primary/20">
+          <Button
+            onClick={() => navigate("/polls/create")}
+            size="lg"
+            className="shadow-lg shadow-primary/20"
+          >
             <Plus className="h-5 w-5 mr-2" /> Create your first poll
           </Button>
         </Card>
@@ -147,7 +189,9 @@ export default function DashboardPage() {
                 <div className="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-primary to-violet-500 opacity-50 group-hover:opacity-100 transition-opacity" />
                 <CardContent className="p-6 flex flex-col h-full relative z-10 pl-7">
                   <div className="flex items-start justify-between gap-2 mb-4">
-                    <Badge variant={status.variant} className="shadow-sm">{status.label}</Badge>
+                    <Badge variant={status.variant} className="shadow-sm">
+                      {status.label}
+                    </Badge>
                     <div
                       className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-all transform translate-x-2 group-hover:translate-x-0"
                       onClick={(e) => e.stopPropagation()}

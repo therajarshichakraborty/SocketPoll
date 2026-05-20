@@ -1,11 +1,5 @@
 import { useEffect } from "react";
-import {
-  BrowserRouter,
-  Routes,
-  Route,
-  Navigate,
-  useLocation,
-} from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 
 import { Navbar } from "./components/layout/Navbar";
 import { ProtectedRoute } from "./components/layout/ProtectedRoute";
@@ -28,7 +22,10 @@ import { api } from "./lib/axios";
 function AppLayout() {
   const location = useLocation();
 
-  const hideNavbar = location.pathname.startsWith("/poll/") || location.pathname === "/" || location.pathname === "/pricing";
+  const hideNavbar =
+    location.pathname.startsWith("/poll/") ||
+    location.pathname === "/" ||
+    location.pathname === "/pricing";
 
   return (
     <div className="min-h-screen bg-background">
@@ -38,7 +35,6 @@ function AppLayout() {
         <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/pricing" element={<PricingPage />} />
-
           <Route path="/login" element={<LoginPage />} />
 
           <Route path="/register" element={<RegisterPage />} />
@@ -91,9 +87,8 @@ export default function App() {
   }, [theme, set]);
 
   useEffect(() => {
-    const socket = getSocket()
+    const socket = getSocket();
     const initializeApp = async () => {
-      
       try {
         // verify auth
         await api.get("/auth/me");
@@ -108,7 +103,6 @@ export default function App() {
         socket.on("disconnect", () => {
           console.log("Socket Disconnected");
         });
-
       } catch (error) {
         console.log("User not authenticated");
       }

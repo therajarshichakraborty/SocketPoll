@@ -38,7 +38,16 @@ import {
   ResponsiveContainer,
 } from "recharts";
 
-const COLORS = ["#6366f1", "#8b5cf6", "#ec4899", "#14b8a6", "#f59e0b", "#3b82f6", "#10b981", "#ef4444"];
+const COLORS = [
+  "#6366f1",
+  "#8b5cf6",
+  "#ec4899",
+  "#14b8a6",
+  "#f59e0b",
+  "#3b82f6",
+  "#10b981",
+  "#ef4444",
+];
 
 interface OptionResult {
   optionId: string;
@@ -78,8 +87,9 @@ export default function AnalyticsPage() {
 
   useEffect(() => {
     fetchData();
-    setupSocket();
+    const cleanupSocket = setupSocket();
     return () => {
+      if (cleanupSocket) cleanupSocket();
       if (pollId) leavePollRoom(pollId);
     };
   }, [pollId]);
@@ -105,27 +115,37 @@ export default function AnalyticsPage() {
     const socket = getSocket();
     joinPollRoom(pollId);
 
-    socket.on("connect", () => setLiveConnected(true));
-    socket.on("disconnect", () => setLiveConnected(false));
-    socket.on("joined_poll", () => setLiveConnected(true));
+    const onConnect = () => setLiveConnected(true);
+    const onDisconnect = () => setLiveConnected(false);
+    const onJoinedPoll = () => setLiveConnected(true);
+    
+    const onVoteUpdate = (data: { pollId: string; totalVotes: number; results: QuestionResult[] }) => {
+      if (data.pollId === pollId) {
+        setResults(data.results);
+        setTotalVotes(data.totalVotes);
+        toast.info("New response received!");
+      }
+    };
 
-    // Live vote update
-    socket.on(
-      "vote_update",
-      (data: { pollId: string; totalVotes: number; results: QuestionResult[] }) => {
-        if (data.pollId === pollId) {
-          setResults(data.results);
-          setTotalVotes(data.totalVotes);
-          toast.info("New response received!");
-        }
-      },
-    );
-
-    socket.on("poll_closed", ({ pollId: pid }: { pollId: string }) => {
+    const onPollClosed = ({ pollId: pid }: { pollId: string }) => {
       if (pid === pollId) setPoll((p) => (p ? { ...p, isClosed: true } : p));
-    });
+    };
+
+    socket.on("connect", onConnect);
+    socket.on("disconnect", onDisconnect);
+    socket.on("joined_poll", onJoinedPoll);
+    socket.on("vote_update", onVoteUpdate);
+    socket.on("poll_closed", onPollClosed);
 
     setLiveConnected(socket.connected);
+
+    return () => {
+      socket.off("connect", onConnect);
+      socket.off("disconnect", onDisconnect);
+      socket.off("joined_poll", onJoinedPoll);
+      socket.off("vote_update", onVoteUpdate);
+      socket.off("poll_closed", onPollClosed);
+    };
   };
 
   const handlePublish = async () => {
@@ -261,12 +281,14 @@ export default function AnalyticsPage() {
             .sort((a, b) => a.order - b.order)
             .map((q, qi) => {
               // Prepare data for recharts
-              const chartData = q.options.map(opt => ({
-                name: opt.text.length > 20 ? opt.text.substring(0, 20) + "..." : opt.text,
-                fullText: opt.text,
-                value: opt.votes,
-                percentage: opt.percentage
-              })).sort((a, b) => b.value - a.value);
+              const chartData = q.options
+                .map((opt) => ({
+                  name: opt.text.length > 20 ? opt.text.substring(0, 20) + "..." : opt.text,
+                  fullText: opt.text,
+                  value: opt.votes,
+                  percentage: opt.percentage,
+                }))
+                .sort((a, b) => b.value - a.value);
 
               return (
                 <Card
@@ -276,7 +298,9 @@ export default function AnalyticsPage() {
                 >
                   <CardHeader className="pb-3 border-b bg-muted/20">
                     <div className="flex items-start justify-between gap-4">
-                      <CardTitle className="text-lg font-medium leading-snug">{q.question}</CardTitle>
+                      <CardTitle className="text-lg font-medium leading-snug">
+                        {q.question}
+                      </CardTitle>
                       <span className="text-sm text-primary bg-primary/10 px-2.5 py-1 rounded-full font-medium whitespace-nowrap">
                         {q.totalAnswers} {q.totalAnswers === 1 ? "response" : "responses"}
                       </span>
@@ -284,7 +308,6 @@ export default function AnalyticsPage() {
                   </CardHeader>
                   <CardContent className="p-6">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-                      
                       {/* Left side: Pie Chart */}
                       <div className="h-[250px] w-full relative">
                         {q.totalAnswers > 0 ? (
@@ -301,12 +324,22 @@ export default function AnalyticsPage() {
                                 stroke="none"
                               >
                                 {chartData.map((entry, index) => (
-                                  <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                                  <Cell
+                                    key={`cell-${index}`}
+                                    fill={COLORS[index % COLORS.length]}
+                                  />
                                 ))}
                               </Pie>
-                              <Tooltip 
-                                formatter={(value: number, name: string, props: any) => [`${value} votes (${props.payload.percentage}%)`, props.payload.fullText]}
-                                contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 20px rgba(0,0,0,0.1)' }}
+                              <Tooltip
+                                formatter={(value: number, name: string, props: any) => [
+                                  `${value} votes (${props.payload.percentage}%)`,
+                                  props.payload.fullText,
+                                ]}
+                                contentStyle={{
+                                  borderRadius: "8px",
+                                  border: "none",
+                                  boxShadow: "0 4px 20px rgba(0,0,0,0.1)",
+                                }}
                               />
                             </PieChart>
                           </ResponsiveContainer>
@@ -330,22 +363,28 @@ export default function AnalyticsPage() {
                             <div key={opt.optionId} className="space-y-2">
                               <div className="flex items-center justify-between text-sm">
                                 <div className="flex items-center gap-2">
-                                  <div 
-                                    className="w-3 h-3 rounded-full shrink-0" 
-                                    style={{ backgroundColor: COLORS[index % COLORS.length] }} 
+                                  <div
+                                    className="w-3 h-3 rounded-full shrink-0"
+                                    style={{ backgroundColor: COLORS[index % COLORS.length] }}
                                   />
-                                  <span className="font-medium truncate max-w-[200px]" title={opt.text}>{opt.text}</span>
+                                  <span
+                                    className="font-medium truncate max-w-[200px]"
+                                    title={opt.text}
+                                  >
+                                    {opt.text}
+                                  </span>
                                 </div>
                                 <span className="text-muted-foreground font-mono font-medium">
-                                  {opt.votes} <span className="text-xs opacity-70">({opt.percentage}%)</span>
+                                  {opt.votes}{" "}
+                                  <span className="text-xs opacity-70">({opt.percentage}%)</span>
                                 </span>
                               </div>
                               <div className="h-2 w-full bg-secondary rounded-full overflow-hidden">
-                                <div 
+                                <div
                                   className="h-full rounded-full transition-all duration-1000 ease-out"
-                                  style={{ 
+                                  style={{
                                     width: `${opt.percentage}%`,
-                                    backgroundColor: COLORS[index % COLORS.length]
+                                    backgroundColor: COLORS[index % COLORS.length],
                                   }}
                                 />
                               </div>
@@ -361,7 +400,7 @@ export default function AnalyticsPage() {
       )}
 
       {/* Poll info footer */}
-      <Card className="mt-6 p-4">
+      <Card className="mt-6 p-4 w-fit">
         <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
           <span className="flex items-center gap-1.5">
             {poll?.requireAuth ? (
@@ -377,12 +416,6 @@ export default function AnalyticsPage() {
               Expires {formatDate(poll.expiresAt)}
             </span>
           )}
-          <span className="ml-auto flex items-center gap-1.5">
-            <Link2 className="h-3.5 w-3.5" />
-            <button onClick={handleCopyLink} className="hover:text-primary transition-colors">
-              {window.location.origin}/poll/{pollId}
-            </button>
-          </span>
         </div>
       </Card>
     </div>

@@ -3,17 +3,23 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import { cn } from "../../lib/utils";
 
-export function InfoModal({ trigger, title, content }: { trigger: React.ReactNode, title: string, content: React.ReactNode }) {
+export function InfoModal({
+  trigger,
+  title,
+  content,
+}: {
+  trigger: React.ReactNode;
+  title: string;
+  content: React.ReactNode;
+}) {
   return (
     <DialogPrimitive.Root>
-      <DialogPrimitive.Trigger asChild>
-        {trigger}
-      </DialogPrimitive.Trigger>
+      <DialogPrimitive.Trigger asChild>{trigger}</DialogPrimitive.Trigger>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm data-[state=open]:animate-fade-in data-[state=closed]:animate-fade-out" />
         <DialogPrimitive.Content
           className={cn(
-            "fixed left-[50%] top-[50%] z-50 grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 border border-white/20 bg-background/80 backdrop-blur-2xl p-6 shadow-2xl duration-200 data-[state=open]:animate-scale-in data-[state=closed]:animate-fade-out sm:rounded-2xl"
+            "fixed left-[50%] top-[50%] z-50 grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 border border-white/20 bg-background/80 backdrop-blur-2xl p-6 shadow-2xl duration-200 data-[state=open]:animate-scale-in data-[state=closed]:animate-fade-out sm:rounded-2xl",
           )}
         >
           <div className="flex flex-col space-y-1.5 text-center sm:text-left">

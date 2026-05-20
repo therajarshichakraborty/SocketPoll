@@ -1,5 +1,4 @@
 import { create } from "zustand";
-
 type Theme = "light" | "dark";
 
 interface ThemeState {
