@@ -22,7 +22,7 @@ export function createApp(): Application {
   cors({
     origin: [
       "http://localhost:3000",
-      "https://socket-poll.vercel.app",
+      // "https://socket-poll.vercel.app",
     ],
     credentials: true,
   })

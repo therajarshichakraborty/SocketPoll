@@ -69,7 +69,7 @@ export const closePollController = asyncHandler(async (req: Request, res: Respon
   return res.json({ success: true, data: poll });
 });
 
-export const reopenPollController = asyncHandler(async (req: Request, res: Response) => {
+export const reopenPollController = asyncHandler(async (req: Request|any, res: Response) => {
   const poll = await reopenPollService(req.params.pollId, req.user!.id);
   return res.json({ success: true, data: poll });
 });

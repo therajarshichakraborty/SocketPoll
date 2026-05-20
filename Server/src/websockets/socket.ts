@@ -11,7 +11,7 @@ let io: SocketServer;
 export function initSocket(httpServer: HttpServer): SocketServer {
   io = new SocketServer(httpServer, {
     cors: {
-      origin: "https://socket-poll.vercel.app",
+      origin: "http://localhost:3000",
       methods: ["GET", "POST"],
       credentials: true,
     },
