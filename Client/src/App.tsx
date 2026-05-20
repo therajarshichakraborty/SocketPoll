@@ -1,11 +1,5 @@
 import { useEffect } from "react";
-import {
-  BrowserRouter,
-  Routes,
-  Route,
-  Navigate,
-  useLocation,
-} from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 
 import { Navbar } from "./components/layout/Navbar";
 import { ProtectedRoute } from "./components/layout/ProtectedRoute";
@@ -19,6 +13,8 @@ import DashboardPage from "./pages/dashboard/DashboardPage";
 import CreatePollPage from "./pages/polls/CreatePollPage";
 import VotePage from "./pages/polls/VotePage";
 import AnalyticsPage from "./pages/polls/AnalyticsPage";
+import LandingPage from "./pages/home/LandingPage";
+import PricingPage from "./pages/public/PricingPage";
 
 import { getSocket } from "./lib/socket";
 import { api } from "./lib/axios";
@@ -26,16 +22,19 @@ import { api } from "./lib/axios";
 function AppLayout() {
   const location = useLocation();
 
-  const hideNavbar = location.pathname.startsWith("/poll/");
+  const hideNavbar =
+    location.pathname.startsWith("/poll/") ||
+    location.pathname === "/" ||
+    location.pathname === "/pricing";
 
   return (
     <div className="min-h-screen bg-background">
       {!hideNavbar && <Navbar />}
 
-      <main>
+      <main className={!hideNavbar ? "pt-24" : ""}>
         <Routes>
-          <Route path="/" element={<Navigate to="/dashboard" replace />} />
-
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/pricing" element={<PricingPage />} />
           <Route path="/login" element={<LoginPage />} />
 
           <Route path="/register" element={<RegisterPage />} />
@@ -88,9 +87,8 @@ export default function App() {
   }, [theme, set]);
 
   useEffect(() => {
-    const socket = getSocket()
+    const socket = getSocket();
     const initializeApp = async () => {
-      
       try {
         // verify auth
         await api.get("/auth/me");
@@ -105,7 +103,6 @@ export default function App() {
         socket.on("disconnect", () => {
           console.log("Socket Disconnected");
         });
-
       } catch (error) {
         console.log("User not authenticated");
       }
