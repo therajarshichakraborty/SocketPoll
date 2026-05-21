@@ -4526,3 +4526,27 @@
 {"level":"info","message":"Server is listening on port http://localhost:4000","timestamp":"2026-05-21 13:21:20"}
 {"level":"info","message":"[socket] connected: bMt-Y7oOQk7413bqAAAB user: 3a9a7bf6-b78f-42b8-8ef0-a92b44c2b732","timestamp":"2026-05-21 13:21:21"}
 {"level":"info","message":"[socket] connected: pWfaFYqHgo191-rCAAAD user: 3a9a7bf6-b78f-42b8-8ef0-a92b44c2b732","timestamp":"2026-05-21 13:21:22"}
+{"level":"info","message":"Initializing server","timestamp":"2026-05-21 13:21:24"}
+{"level":"info","message":"PostgreSQL connected successfully","timestamp":"2026-05-21 13:21:24"}
+{"level":"info","message":"[socket] Socket.io initialized","timestamp":"2026-05-21 13:21:24"}
+{"level":"info","message":"Server started successfully","timestamp":"2026-05-21 13:21:24"}
+{"level":"info","message":"Server is listening on port http://localhost:4000","timestamp":"2026-05-21 13:21:25"}
+{"level":"info","message":"[socket] connected: B6AvZcEVKUnkgXnwAAAB user: 3a9a7bf6-b78f-42b8-8ef0-a92b44c2b732","timestamp":"2026-05-21 13:21:25"}
+{"level":"info","message":"[socket] connected: CF2UeSktDJZ3nAITAAAD user: 3a9a7bf6-b78f-42b8-8ef0-a92b44c2b732","timestamp":"2026-05-21 13:21:26"}
+{"level":"info","message":"[socket] disconnected: CF2UeSktDJZ3nAITAAAD reason: transport close","timestamp":"2026-05-21 13:26:48"}
+{"level":"info","message":"[socket] disconnected: B6AvZcEVKUnkgXnwAAAB reason: transport close","timestamp":"2026-05-21 13:26:49"}
+{"level":"info","message":"Initializing server","timestamp":"2026-05-21 13:51:06"}
+{"level":"info","message":"PostgreSQL connected successfully","timestamp":"2026-05-21 13:51:09"}
+{"level":"info","message":"[socket] Socket.io initialized","timestamp":"2026-05-21 13:51:09"}
+{"level":"info","message":"Server started successfully","timestamp":"2026-05-21 13:51:09"}
+{"level":"info","message":"Server is listening on port http://localhost:4000","timestamp":"2026-05-21 13:51:09"}
+{"level":"info","message":"Initializing server","timestamp":"2026-05-21 13:51:11"}
+{"level":"info","message":"PostgreSQL connected successfully","timestamp":"2026-05-21 13:51:13"}
+{"level":"info","message":"[socket] Socket.io initialized","timestamp":"2026-05-21 13:51:13"}
+{"level":"info","message":"Server started successfully","timestamp":"2026-05-21 13:51:13"}
+{"level":"info","message":"Server is listening on port http://localhost:4000","timestamp":"2026-05-21 13:51:13"}
+{"level":"info","message":"Initializing server","timestamp":"2026-05-21 13:51:15"}
+{"level":"info","message":"PostgreSQL connected successfully","timestamp":"2026-05-21 13:51:19"}
+{"level":"info","message":"[socket] Socket.io initialized","timestamp":"2026-05-21 13:51:19"}
+{"level":"info","message":"Server started successfully","timestamp":"2026-05-21 13:51:19"}
+{"level":"info","message":"Server is listening on port http://localhost:4000","timestamp":"2026-05-21 13:51:19"}

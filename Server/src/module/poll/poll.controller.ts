@@ -48,33 +48,33 @@ export const getMyPollsController = asyncHandler(async (req: Request, res: Respo
   return res.json({ success: true, ...result });
 });
 
-export const getPollController = asyncHandler(async (req: Request|any, res: Response) => {
-  const poll = await getPollService(req.params.pollId, req.user?.id, req.query.anonymousId as string);
+export const getPollController = asyncHandler(async (req: Request, res: Response) => {
+  const poll = await getPollService(req.params.pollId as string, req.user?.id, req.query.anonymousId as string);
   return res.json({ success: true, data: poll });
 });
 
 export const updatePollController = asyncHandler(async (req: Request, res: Response) => {
   const data = updatePollValidator.parse(req.body);
-  const poll = await updatePollService(req.params.pollId, req.user!.id, data);
+  const poll = await updatePollService(req.params.pollId as string, req.user!.id, data);
   return res.json({ success: true, data: poll });
 });
 
 export const publishPollController = asyncHandler(async (req: Request, res: Response) => {
-  const poll = await publishPollService(req.params.pollId, req.user!.id);
+  const poll = await publishPollService(req.params.pollId as string, req.user!.id);
   return res.json({ success: true, data: poll });
 });
 
 export const closePollController = asyncHandler(async (req: Request, res: Response) => {
-  const poll = await closePollService(req.params.pollId, req.user!.id);
+  const poll = await closePollService(req.params.pollId as string, req.user!.id);
   return res.json({ success: true, data: poll });
 });
 
-export const reopenPollController = asyncHandler(async (req: Request|any, res: Response) => {
-  const poll = await reopenPollService(req.params.pollId, req.user!.id);
+export const reopenPollController = asyncHandler(async (req: Request, res: Response) => {
+  const poll = await reopenPollService(req.params.pollId as string, req.user!.id);
   return res.json({ success: true, data: poll });
 });
 
 export const deletePollController = asyncHandler(async (req: Request, res: Response) => {
-  await deletePollService(req.params.pollId, req.user!.id);
+  await deletePollService(req.params.pollId as string, req.user!.id);
   return res.json({ success: true, message: "Poll deleted" });
 });

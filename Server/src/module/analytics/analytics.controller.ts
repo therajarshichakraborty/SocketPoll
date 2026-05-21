@@ -7,21 +7,20 @@ import {
   getVoteTimelineService,
 } from "./analytics.service";
 
-// GET /polls/:pollId/results  (public)
-export const getPollResultsController = asyncHandler(async (req: Request | any, res: Response) => {
-  const data = await getPollResultsService(req.params.pollId, req.user?.id);
+export const getPollResultsController = asyncHandler(async (req: Request, res: Response) => {
+  const data = await getPollResultsService(req.params.pollId as string, req.user?.id);
   return res.json({ success: true, data });
 });
 
 // GET /polls/:pollId/summary  (creator only)
-export const getPollSummaryController = asyncHandler(async (req: Request | any, res: Response) => {
-  const data = await getPollSummaryService(req.params.pollId, req.user!.id);
+export const getPollSummaryController = asyncHandler(async (req: Request, res: Response) => {
+  const data = await getPollSummaryService(req.params.pollId as string, req.user!.id);
   return res.json({ success: true, data });
 });
 
 // GET /polls/:pollId/timeline  (creator only)
-export const getVoteTimelineController = asyncHandler(async (req: Request | any, res: Response) => {
-  const data = await getVoteTimelineService(req.params.pollId, req.user!.id);
+export const getVoteTimelineController = asyncHandler(async (req: Request, res: Response) => {
+  const data = await getVoteTimelineService(req.params.pollId as string, req.user!.id);
   return res.json({ success: true, data });
 });
 

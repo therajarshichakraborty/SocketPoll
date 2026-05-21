@@ -24,15 +24,15 @@ export const createPollValidator = z.object({
   isAnonymous: z.boolean().optional().default(true),
   requireAuth: z.boolean().optional().default(false),
   expiresAt: z
-  .coerce
-  .date()
-  .optional()
-  .refine(
-    (val) => !val || val > new Date(),
-    {
-      message: "Expiry date must be in the future",
-    }
-  ),
+    .string()
+    .datetime()
+    .optional()
+    .refine(
+      (val) => !val || new Date(val) > new Date(),
+      {
+        message: "Expiry date must be in the future",
+      }
+    ),
   questions: z
     .array(questionValidator)
     .min(1, "At least one question required")
