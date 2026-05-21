@@ -18,15 +18,12 @@ export function createApp(): Application {
   app.use(cookieParser());
   app.use(requestLogger);
 
- app.use(
-  cors({
-    origin: [
-      "http://localhost:3000",
-      // "https://socket-poll.vercel.app",
-    ],
-    credentials: true,
-  })
-);
+  app.use(
+    cors({
+      origin: [env.CLIENT_URL, "http://localhost:3000"],
+      credentials: true,
+    })
+  );
 
   // ── Health check ──────────────────────────────────────────────
   app.get("/health", (_req: Request, res: Response) => {
