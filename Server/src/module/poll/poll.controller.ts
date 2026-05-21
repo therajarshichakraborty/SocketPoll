@@ -49,7 +49,7 @@ export const getMyPollsController = asyncHandler(async (req: Request, res: Respo
 });
 
 export const getPollController = asyncHandler(async (req: Request|any, res: Response) => {
-  const poll = await getPollService(req.params.pollId, req.user?.id);
+  const poll = await getPollService(req.params.pollId, req.user?.id, req.query.anonymousId as string);
   return res.json({ success: true, data: poll });
 });
 
