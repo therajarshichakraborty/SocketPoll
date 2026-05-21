@@ -10,12 +10,12 @@ const envSchema = z.object({
   JWT_ACCESS_EXPIRES_IN: z.coerce.string(),
   JWT_REFRESH_SECRET: z.coerce.string().min(16),
   JWT_REFRESH_EXPIRES_IN: z.coerce.string(),
-  SMTP_HOST: z.coerce.string(),
-  SMTP_PORT: z.coerce.number(),
-  SMTP_USER: z.coerce.string(),
-  SMTP_PASS: z.coerce.string(),
-  SMTP_FROM_NAME: z.coerce.string(),
-  SMTP_FROM_EMAIL: z.email(),
+  SMTP_HOST: z.coerce.string().optional(),
+  SMTP_PORT: z.coerce.number().optional(),
+  SMTP_USER: z.coerce.string().optional(),
+  SMTP_PASS: z.coerce.string().optional(),
+  SMTP_FROM_NAME: z.coerce.string().optional(),
+  SMTP_FROM_EMAIL: z.string().email().optional(),
   CLIENT_URL: z.url(),
 });
 
