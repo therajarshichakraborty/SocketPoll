@@ -9,6 +9,7 @@ import {
 import { BadRequestError, ForbiddenError, NotFoundError } from "../../common/utils/api.error";
 import { CreatePollDTO, PollQueryDTO, UpdatePollDTO } from "./poll.dto";
 import { emitPollClosed, emitPollPublished } from "../poll/poll.event"; // ← add this
+import { findExistingResponseRepository } from "../vote/vote.repository";
 
 export async function createPollService(creatorId: string, data: CreatePollDTO) {
   console.log("Incoming Poll Data:", data);
@@ -26,7 +27,7 @@ export async function createPollService(creatorId: string, data: CreatePollDTO) 
   
 }
 
-export async function getPollService(pollId: string, requesterId?: string) {
+export async function getPollService(pollId: string, requesterId?: string, anonymousId?: string) {
   const poll = await getPollByIdRepository(pollId);
   if (!poll) throw new NotFoundError("Poll");
 
@@ -34,7 +35,19 @@ export async function getPollService(pollId: string, requesterId?: string) {
     throw new ForbiddenError("This poll is not published yet");
   }
 
-  return poll;
+  // Check if requester has already voted
+  let hasVoted = false;
+  if (requesterId || anonymousId) {
+    const existing = await findExistingResponseRepository(pollId, requesterId, anonymousId);
+    if (existing) {
+      hasVoted = true;
+    }
+  }
+
+  return {
+    ...poll,
+    hasVoted,
+  };
 }
 
 export async function getMyPollsService(creatorId: string, query: PollQueryDTO) {
