@@ -2,7 +2,7 @@ import { createServer } from "node:http";
 import { createApp } from "./app";
 import { env } from "./common/config/env.config";
 import logger from "./common/config/logger.config";
-import { connectToDB } from "../src/common/config/db.config";
+import { connectToDB } from "./common/config/db.config";
 
 import { initSocket } from "./websockets/socket";
 async function main(): Promise<void> {
