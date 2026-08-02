@@ -23,7 +23,7 @@ export async function castVoteService(pollId: string, data: CastVoteDTO, userId?
   if (!poll.isPublished) {
     throw new ForbiddenError("This poll is not open for voting");
   }
-
+        
   // ── 3. Poll must not be closed ─────────────────────────────────────────────
   if (poll.isClosed) {
     throw new BadRequestError("This poll is closed");

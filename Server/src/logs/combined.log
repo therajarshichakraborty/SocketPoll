@@ -4550,3 +4550,28 @@
 {"level":"info","message":"[socket] Socket.io initialized","timestamp":"2026-05-21 13:51:19"}
 {"level":"info","message":"Server started successfully","timestamp":"2026-05-21 13:51:19"}
 {"level":"info","message":"Server is listening on port http://localhost:4000","timestamp":"2026-05-21 13:51:19"}
+{"level":"info","message":"Initializing server","timestamp":"2026-05-21 13:51:20"}
+{"level":"info","message":"PostgreSQL connected successfully","timestamp":"2026-05-21 13:51:24"}
+{"level":"info","message":"[socket] Socket.io initialized","timestamp":"2026-05-21 13:51:24"}
+{"level":"info","message":"Server started successfully","timestamp":"2026-05-21 13:51:24"}
+{"level":"info","message":"Server is listening on port http://localhost:4000","timestamp":"2026-05-21 13:51:24"}
+{"level":"info","message":"Initializing server","timestamp":"2026-05-21 13:54:07"}
+{"level":"info","message":"PostgreSQL connected successfully","timestamp":"2026-05-21 13:54:10"}
+{"level":"info","message":"[socket] Socket.io initialized","timestamp":"2026-05-21 13:54:10"}
+{"level":"info","message":"Server started successfully","timestamp":"2026-05-21 13:54:10"}
+{"level":"info","message":"Server is listening on port http://localhost:4000","timestamp":"2026-05-21 13:54:10"}
+{"level":"info","message":"Initializing server","timestamp":"2026-05-21 13:59:05"}
+{"level":"info","message":"PostgreSQL connected successfully","timestamp":"2026-05-21 13:59:08"}
+{"level":"info","message":"[socket] Socket.io initialized","timestamp":"2026-05-21 13:59:08"}
+{"level":"info","message":"Server started successfully","timestamp":"2026-05-21 13:59:08"}
+{"level":"info","message":"Server is listening on port http://localhost:4000","timestamp":"2026-05-21 13:59:08"}
+{"level":"info","message":"[socket] connected: c4Voks5iqo5R-maCAAAB user: anonymous","timestamp":"2026-05-21 14:07:08"}
+{"level":"info","message":"[socket] c4Voks5iqo5R-maCAAAB joined room poll:7902f686-60a1-4491-9743-0e1a3dc99174","timestamp":"2026-05-21 14:08:29"}
+{"level":"info","message":"[socket] disconnected: c4Voks5iqo5R-maCAAAB reason: transport close","timestamp":"2026-05-21 14:08:54"}
+{"level":"info","message":"[socket] connected: tLKvMxllaG56hybGAAAD user: 5b96d153-325a-410f-a8ca-612a6374522e","timestamp":"2026-05-21 14:08:54"}
+{"level":"info","message":"[socket] tLKvMxllaG56hybGAAAD joined room poll:7902f686-60a1-4491-9743-0e1a3dc99174","timestamp":"2026-05-21 14:08:54"}
+{"level":"info","message":"[socket] tLKvMxllaG56hybGAAAD left room poll:7902f686-60a1-4491-9743-0e1a3dc99174","timestamp":"2026-05-21 14:08:54"}
+{"level":"info","message":"[socket] tLKvMxllaG56hybGAAAD joined room poll:7902f686-60a1-4491-9743-0e1a3dc99174","timestamp":"2026-05-21 14:08:56"}
+{"level":"info","message":"[socket] disconnected: tLKvMxllaG56hybGAAAD reason: transport close","timestamp":"2026-05-21 14:09:18"}
+{"level":"info","message":"[socket] connected: d9VPyqMLRURb-cb8AAAF user: 5b96d153-325a-410f-a8ca-612a6374522e","timestamp":"2026-05-21 14:09:18"}
+{"level":"info","message":"[socket] disconnected: d9VPyqMLRURb-cb8AAAF reason: transport close","timestamp":"2026-05-21 14:09:28"}
