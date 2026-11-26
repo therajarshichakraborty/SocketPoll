@@ -1,4 +1,5 @@
 import {
+  countResponsesRepository,
   createPollRepository,
   deletePollRepository,
   getPollByIdRepository,
@@ -7,145 +8,140 @@ import {
   updatePollRepository,
 } from "./poll.repository";
 import { BadRequestError, ForbiddenError, NotFoundError } from "../../common/utils/api.error";
-import { CreatePollDTO, PollQueryDTO, UpdatePollDTO } from "./poll.dto";
-import { emitPollClosed, emitPollPublished } from "../poll/poll.event"; // ← add this
+import { CreatePollDTO, PollQueryDTO, PollStatus, UpdatePollDTO } from "./poll.dto";
+import { emitPollDeleted, emitPollStatus } from "./poll.event";
 import { findExistingResponseRepository } from "../vote/vote.repository";
 
-export async function createPollService(creatorId: string, data: CreatePollDTO) {
-  console.log("Incoming Poll Data:", data);
-  if (data.expiresAt && new Date(data.expiresAt) <= new Date()) {
-    throw new BadRequestError("Expiry date must be in the future");
-  }
-
-  const questionTexts = data.questions.map((q) => q.question.toLowerCase());
-  if (new Set(questionTexts).size !== questionTexts.length) {
-    throw new BadRequestError("Duplicate questions are not allowed");
-  }
-
-  return createPollRepository(creatorId, data);
-
-  
+export function derivePollStatus(p: {
+  isPublished: boolean;
+  isClosed: boolean;
+  expiresAt: Date | null;
+}): PollStatus {
+  if (p.isClosed) return "closed";
+  if (p.expiresAt && p.expiresAt <= new Date()) return "expired";
+  if (!p.isPublished) return "draft";
+  return "live";
 }
 
+/** Load a poll and assert the requester owns it. */
+async function requireOwnedPoll(pollId: string, requesterId: string) {
+  const poll = await getPollOwnerRepository(pollId);
+  if (!poll) throw new NotFoundError("Poll");
+  if (poll.creatorId !== requesterId) throw new ForbiddenError("You don't own this poll");
+  return poll;
+}
+
+export async function createPollService(creatorId: string, data: CreatePollDTO) {
+  const poll = await createPollRepository(creatorId, data);
+  return { ...poll, status: derivePollStatus(poll) };
+}
+
+/**
+ * Public poll view. Non-owners never see live vote counts here — results come from the
+ * results endpoint after voting, so the ballot itself can't bias respondents.
+ */
 export async function getPollService(pollId: string, requesterId?: string, anonymousId?: string) {
   const poll = await getPollByIdRepository(pollId);
   if (!poll) throw new NotFoundError("Poll");
 
-  if (!poll.isPublished && poll.creatorId !== requesterId) {
-    throw new ForbiddenError("This poll is not published yet");
-  }
+  const isOwner = !!requesterId && poll.creatorId === requesterId;
+  // Drafts are invisible to everyone but the owner — 404 rather than leak existence.
+  if (!poll.isPublished && !isOwner) throw new NotFoundError("Poll");
 
-  // Check if requester has already voted
-  let hasVoted = false;
-  if (requesterId || anonymousId) {
-    const existing = await findExistingResponseRepository(pollId, requesterId, anonymousId);
-    if (existing) {
-      hasVoted = true;
-    }
-  }
+  const [existing, responseCount] = await Promise.all([
+    requesterId || anonymousId
+      ? findExistingResponseRepository(pollId, requesterId, anonymousId)
+      : Promise.resolve(null),
+    countResponsesRepository(pollId),
+  ]);
 
+  const { creatorId: _creatorId, ...rest } = poll;
   return {
-    ...poll,
-    hasVoted,
+    ...rest,
+    questions: poll.questions.map((q) => ({
+      ...q,
+      options: q.options.map(({ votes, ...o }) => (isOwner ? { ...o, votes } : o)),
+    })),
+    status: derivePollStatus(poll),
+    isOwner,
+    hasVoted: !!existing,
+    responseCount,
   };
 }
 
 export async function getMyPollsService(creatorId: string, query: PollQueryDTO) {
-  return getPollsByCreatorRepository(creatorId, query);
+  const result = await getPollsByCreatorRepository(creatorId, query);
+  return {
+    ...result,
+    items: result.items.map((p) => ({ ...p, status: derivePollStatus(p) })),
+  };
 }
 
-export async function updatePollService(
-  pollId: string,
-  requesterId: string,
-  data: UpdatePollDTO
-) {
-  const poll = await getPollOwnerRepository(pollId);
-  if (!poll) throw new NotFoundError("Poll");
-  if (poll.creatorId !== requesterId) throw new ForbiddenError();
-  if (poll.isClosed) throw new BadRequestError("Cannot update a closed poll");
+export async function updatePollService(pollId: string, requesterId: string, data: UpdatePollDTO) {
+  const poll = await requireOwnedPoll(pollId, requesterId);
+  if (poll.isClosed) throw new BadRequestError("Reopen the poll before editing it");
 
-  if (
-    poll.isPublished &&
-    (data.isAnonymous !== undefined || data.requireAuth !== undefined)
-  ) {
-    throw new BadRequestError(
-      "Cannot change anonymity or auth settings after publishing"
-    );
+  if (poll.isPublished && (data.isAnonymous !== undefined || data.requireAuth !== undefined)) {
+    throw new BadRequestError("Voting settings are locked once a poll is published");
   }
 
-  return updatePollRepository(pollId, {
-    ...(data.title && { title: data.title }),
-    ...(data.description !== undefined && { description: data.description }),
+  const updated = await updatePollRepository(pollId, {
+    ...(data.title !== undefined && { title: data.title }),
+    ...(data.description !== undefined && { description: data.description || null }),
     ...(data.isAnonymous !== undefined && { isAnonymous: data.isAnonymous }),
     ...(data.requireAuth !== undefined && { requireAuth: data.requireAuth }),
     ...(data.expiresAt !== undefined && {
       expiresAt: data.expiresAt ? new Date(data.expiresAt) : null,
     }),
   });
+  return { ...updated, status: derivePollStatus(updated) };
 }
 
 export async function publishPollService(pollId: string, requesterId: string) {
   const poll = await getPollByIdRepository(pollId);
   if (!poll) throw new NotFoundError("Poll");
-  if (poll.creatorId !== requesterId) throw new ForbiddenError();
+  if (poll.creatorId !== requesterId) throw new ForbiddenError("You don't own this poll");
   if (poll.isPublished) throw new BadRequestError("Poll is already published");
   if (poll.isClosed) throw new BadRequestError("Cannot publish a closed poll");
-
-  if (!poll.questions || poll.questions.length === 0) {
+  if (poll.expiresAt && poll.expiresAt <= new Date()) {
+    throw new BadRequestError("Expiry date has passed — update it before publishing");
+  }
+  if (poll.questions.length === 0) {
     throw new BadRequestError("Add at least one question before publishing");
   }
-  for (const q of poll.questions) {
-    if (!q.options || q.options.length < 2) {
-      throw new BadRequestError(`Question "${q.question}" needs at least 2 options`);
-    }
-  }
+  const thin = poll.questions.find((q) => q.options.length < 2);
+  if (thin) throw new BadRequestError(`"${thin.question}" needs at least 2 options`);
 
   const updated = await updatePollRepository(pollId, { isPublished: true });
-
-  // Notify all watchers this poll is now live
-  emitPollPublished(pollId);
-
-  return updated;
+  const status = derivePollStatus(updated);
+  emitPollStatus(pollId, status);
+  return { ...updated, status };
 }
 
 export async function closePollService(pollId: string, requesterId: string) {
-  const poll = await getPollOwnerRepository(pollId);
-  if (!poll) throw new NotFoundError("Poll");
-  if (poll.creatorId !== requesterId) throw new ForbiddenError();
+  const poll = await requireOwnedPoll(pollId, requesterId);
   if (poll.isClosed) throw new BadRequestError("Poll is already closed");
 
   const updated = await updatePollRepository(pollId, { isClosed: true });
-
-  // Notify all watchers this poll is now closed
-  emitPollClosed(pollId);
-
-  return updated;
+  emitPollStatus(pollId, "closed");
+  return { ...updated, status: derivePollStatus(updated) };
 }
 
 export async function reopenPollService(pollId: string, requesterId: string) {
-  const poll = await getPollOwnerRepository(pollId);
-  if (!poll) throw new NotFoundError("Poll");
-  if (poll.creatorId !== requesterId) throw new ForbiddenError();
+  const poll = await requireOwnedPoll(pollId, requesterId);
   if (!poll.isClosed) throw new BadRequestError("Poll is not closed");
-
-  const full = await getPollByIdRepository(pollId);
-  if (full?.expiresAt && full.expiresAt < new Date()) {
-    throw new BadRequestError(
-      "Cannot reopen poll — expiry date has passed. Update expiry first."
-    );
+  if (poll.expiresAt && poll.expiresAt <= new Date()) {
+    throw new BadRequestError("Expiry date has passed — extend it before reopening");
   }
 
-  return updatePollRepository(pollId, { isClosed: false });
+  const updated = await updatePollRepository(pollId, { isClosed: false });
+  const status = derivePollStatus(updated);
+  emitPollStatus(pollId, status);
+  return { ...updated, status };
 }
 
 export async function deletePollService(pollId: string, requesterId: string) {
-  const poll = await getPollOwnerRepository(pollId);
-  if (!poll) throw new NotFoundError("Poll");
-  if (poll.creatorId !== requesterId) throw new ForbiddenError();
-
-  if (poll.isPublished && !poll.isClosed) {
-    throw new BadRequestError("Close the poll before deleting it");
-  }
-
+  await requireOwnedPoll(pollId, requesterId);
   await deletePollRepository(pollId);
+  emitPollDeleted(pollId);
 }

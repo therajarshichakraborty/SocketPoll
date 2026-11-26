@@ -5,73 +5,50 @@ import {
   findUserByEmailRepository,
   findUserByIdRepository,
 } from "./auth.repository";
-import {
-  BadRequestError,
-  ConflictError,
-  NotFoundError,
-  UnauthorizedError,
-} from "../../common/utils/api.error";
+import { ConflictError, NotFoundError, UnauthorizedError } from "../../common/utils/api.error";
+import { pgCode, PG } from "../../common/utils/errorHandler";
 import { RegisterDTO, LoginDTO } from "./auth.dto";
 import { env } from "../../common/config/env.config";
 
-const JWT_SECRET = env.JWT_ACCESS_SECRET!;
-const JWT_EXPIRES_IN = env.JWT_ACCESS_EXPIRES_IN || "7d";
+const BCRYPT_ROUNDS = 12;
+// A real hash compared against when the email doesn't exist, so login latency
+// doesn't reveal which emails are registered.
+const DUMMY_HASH = bcrypt.hashSync("timing-safe-placeholder", BCRYPT_ROUNDS);
 
 function signToken(payload: { id: string; email: string }) {
-  return jwt.sign(payload, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN } as jwt.SignOptions);
+  return jwt.sign(payload, env.JWT_ACCESS_SECRET, {
+    expiresIn: env.JWT_ACCESS_EXPIRES_IN || "7d",
+  } as jwt.SignOptions);
 }
-
-// ── Register ──────────────────────────────────────────────────────────────────
 
 export async function registerService(data: RegisterDTO) {
-  // Check duplicate email
   const existing = await findUserByEmailRepository(data.email);
-  if (existing) {
-    throw new ConflictError("An account with this email already exists");
+  if (existing) throw new ConflictError("An account with this email already exists");
+
+  const password = await bcrypt.hash(data.password, BCRYPT_ROUNDS);
+
+  try {
+    const user = await createUserRepository({ name: data.name, email: data.email, password });
+    return { user, token: signToken({ id: user.id, email: user.email }) };
+  } catch (err) {
+    // Two concurrent sign-ups with the same email: the unique index wins the race.
+    if (pgCode(err) === PG.UNIQUE_VIOLATION) {
+      throw new ConflictError("An account with this email already exists");
+    }
+    throw err;
   }
-
-  // Hash password
-  const hashedPassword = await bcrypt.hash(data.password, 10);
-
-  const user = await createUserRepository({
-    name: data.name,
-    email: data.email,
-    password: hashedPassword,
-  });
-
-  const token = signToken({ id: user.id, email: user.email });
-
-  return { user, token };
 }
-
-// ── Login ─────────────────────────────────────────────────────────────────────
 
 export async function loginService(data: LoginDTO) {
-  // Find user (with password this time)
   const user = await findUserByEmailRepository(data.email);
-  if (!user) {
+  const isMatch = await bcrypt.compare(data.password, user?.password ?? DUMMY_HASH);
+  if (!user || !user.password || !isMatch) {
     throw new UnauthorizedError("Invalid email or password");
   }
 
-  if (!user.password) {
-    throw new BadRequestError("This account uses social login. Please sign in with Google.");
-  }
-
-  // Compare password
-  const isMatch = await bcrypt.compare(data.password, user.password);
-  if (!isMatch) {
-    throw new UnauthorizedError("Invalid email or password");
-  }
-
-  const token = signToken({ id: user.id, email: user.email });
-
-  // Return user without password
-  const { password: _, ...safeUser } = user;
-
-  return { user: safeUser, token };
+  const { password: _password, ...safeUser } = user;
+  return { user: safeUser, token: signToken({ id: user.id, email: user.email }) };
 }
-
-// ── Get current user ──────────────────────────────────────────────────────────
 
 export async function getMeService(userId: string) {
   const user = await findUserByIdRepository(userId);

@@ -1,564 +1,424 @@
-import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
-import { CheckCircle2, Clock, Lock, Users, AlertCircle, Wifi, WifiOff, Check, Share2 } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Link, useLocation, useParams } from "react-router-dom";
+import { ArrowRight, Check, CheckCircle2, Clock, Lock, Share2, Users } from "lucide-react";
+import { Logo, ThemeToggle } from "../../components/brand";
 import { Button } from "../../components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  Badge,
-  Separator,
-} from "../../components/ui/index";
-import { api } from "../../lib/api";
+import { Card, Skeleton } from "../../components/ui/index";
+import { LiveIndicator, ResultBars, StatusBadge } from "../../components/poll";
 import { toast } from "../../components/ui/toast";
-import { formatDate, copyToClipboard } from "../../lib/utils";
-import { cn } from "../../lib/utils";
-import { getSocket, joinPollRoom, leavePollRoom } from "../../lib/socket";
+import { api, errorMessage, errorStatus } from "../../lib/api";
+import { useDocumentTitle, useNow, usePollRoom } from "../../lib/hooks";
+import { cn, copyToClipboard, getAnonymousId, pluralize, pollUrl, timeAgo } from "../../lib/utils";
+import { useAuthStore } from "../../store/auth.store";
+import type { Poll, PollResults } from "../../lib/types";
 
-const COLORS = [
-  "from-indigo-500 to-indigo-600",
-  "from-violet-500 to-violet-600",
-  "from-pink-500 to-pink-600",
-  "from-teal-500 to-teal-600",
-  "from-amber-500 to-amber-600",
-  "from-blue-500 to-blue-600",
-  "from-emerald-500 to-emerald-600",
-  "from-rose-500 to-rose-600",
-];
-
-interface Option {
-  id: string;
-  text: string;
-  votes: number;
-}
-interface Question {
-  id: string;
-  question: string;
-  isRequired: boolean;
-  order: number;
-  options: Option[];
-}
-interface Poll {
-  id: string;
-  title: string;
-  description?: string;
-  isPublished: boolean;
-  isClosed: boolean;
-  isAnonymous: boolean;
-  requireAuth: boolean;
-  expiresAt?: string;
-  questions: Question[];
-}
+const answersKey = (id: string) => `socketpoll_answers_${id}`;
 
 export default function VotePage() {
-  const { pollId } = useParams<{ pollId: string }>();
+  const { pollId = "" } = useParams();
+  const location = useLocation();
+  const authStatus = useAuthStore((s) => s.status);
+  useNow(30_000);
+
   const [poll, setPoll] = useState<Poll | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [voted, setVoted] = useState(false);
+  const [myAnswers, setMyAnswers] = useState<Record<string, string>>({});
+  const [results, setResults] = useState<PollResults | null>(null);
+  const [attempted, setAttempted] = useState(false);
 
-  // Live Results State
-  const [results, setResults] = useState<any[]>([]);
-  const [totalVotes, setTotalVotes] = useState(0);
-  const [liveConnected, setLiveConnected] = useState(false);
-  const [userVotedAnswers, setUserVotedAnswers] = useState<Record<string, string>>({});
+  useDocumentTitle(poll?.title ?? "Poll");
 
-  // Helper to get or create a persistent anonymous ID
-  const getAnonymousId = () => {
-    let anonymousId = localStorage.getItem("socketpoll_anonymous_id");
-    if (!anonymousId) {
-      anonymousId = `anon-${Math.random().toString(36).slice(2)}-${Date.now()}`;
-      localStorage.setItem("socketpoll_anonymous_id", anonymousId);
-    }
-    return anonymousId;
-  };
+  // Wait for auth to settle so the server sees the right voter identity.
+  useEffect(() => {
+    if (authStatus === "idle" || authStatus === "loading") return;
+    api.polls
+      .get(pollId, getAnonymousId())
+      .then((p) => {
+        setPoll(p);
+        if (p.hasVoted) {
+          setVoted(true);
+          try {
+            setMyAnswers(JSON.parse(localStorage.getItem(answersKey(pollId)) ?? "{}"));
+          } catch {
+            /* ignore corrupt storage */
+          }
+        }
+      })
+      .catch((err) =>
+        setError(
+          errorStatus(err) === 404
+            ? "This poll doesn't exist or isn't published yet."
+            : errorMessage(err),
+        ),
+      );
+  }, [pollId, authStatus]);
+
+  const showResults = voted || poll?.status === "closed" || poll?.status === "expired";
 
   useEffect(() => {
-    fetchPoll();
-  }, [pollId]);
+    if (!showResults || !poll) return;
+    api.polls
+      .results(pollId)
+      .then(setResults)
+      .catch(() => {});
+  }, [showResults, poll, pollId]);
 
-  const fetchPoll = async () => {
-    try {
-      const anonymousId = getAnonymousId();
-      const { data } = await api.get(`/polls/${pollId}`, { params: { anonymousId } });
-      setPoll(data.data);
-      
-      const localVoted = localStorage.getItem(`socketpoll_voted_${pollId}`) === "true";
-      if (data.data.hasVoted || localVoted) {
-        setSubmitted(true);
-      }
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Poll not found");
-    } finally {
-      setLoading(false);
-    }
-  };
+  const { connected, viewers } = usePollRoom(
+    pollId,
+    {
+      onVote: (e) => setResults({ totalResponses: e.totalVotes, results: e.results }),
+      onStatus: (status) => {
+        setPoll((p) => (p ? { ...p, status } : p));
+        if (status === "closed") toast.info("This poll was just closed");
+      },
+      onDeleted: () => setError("This poll has been removed by its creator."),
+    },
+    !!poll,
+  );
 
-  // Socket connection effect for results view
-  useEffect(() => {
-    if (!submitted || !pollId) return;
+  const required = useMemo(() => poll?.questions.filter((q) => q.isRequired) ?? [], [poll]);
+  const answeredCount = poll ? poll.questions.filter((q) => answers[q.id]).length : 0;
+  const missing = required.filter((q) => !answers[q.id]);
 
-    // Load user's voted answers from local storage to highlight their choices
-    const storedAnswers = localStorage.getItem(`socketpoll_answers_${pollId}`);
-    if (storedAnswers) {
-      try {
-        setUserVotedAnswers(JSON.parse(storedAnswers));
-      } catch (e) {
-        console.error("Error parsing stored answers:", e);
-      }
-    }
-
-    const fetchResults = async () => {
-      try {
-        const { data } = await api.get(`/polls/${pollId}/results`);
-        setResults(data.data);
-        const total = data.data.reduce((sum: number, q: any) => sum + q.totalAnswers, 0);
-        setTotalVotes(total);
-      } catch (err) {
-        console.error("Failed to fetch results:", err);
-      }
-    };
-
-    fetchResults();
-
-    const socket = getSocket();
-    joinPollRoom(pollId);
-    setLiveConnected(socket.connected);
-
-    const onConnect = () => setLiveConnected(true);
-    const onDisconnect = () => setLiveConnected(false);
-    const onJoinedPoll = () => setLiveConnected(true);
-    const onVoteUpdate = (data: { pollId: string; totalVotes: number; results: any[] }) => {
-      if (data.pollId === pollId) {
-        setResults(data.results);
-        setTotalVotes(data.totalVotes);
-        toast.info("New response received!");
-      }
-    };
-
-    socket.on("connect", onConnect);
-    socket.on("disconnect", onDisconnect);
-    socket.on("joined_poll", onJoinedPoll);
-    socket.on("vote_update", onVoteUpdate);
-
-    return () => {
-      socket.off("connect", onConnect);
-      socket.off("disconnect", onDisconnect);
-      socket.off("joined_poll", onJoinedPoll);
-      socket.off("vote_update", onVoteUpdate);
-      leavePollRoom(pollId);
-    };
-  }, [submitted, pollId]);
-
-  const handleSelect = (questionId: string, optionId: string) => {
-    setAnswers((prev) => ({ ...prev, [questionId]: optionId }));
-  };
-
-  const handleSubmit = async () => {
+  const submit = async () => {
     if (!poll) return;
-    const required = poll.questions.filter((q) => q.isRequired);
-    const missing = required.filter((q) => !answers[q.id]);
-    if (missing.length > 0)
-      return toast.error(`Please answer: ${missing.map((q) => q.question).join(", ")}`);
-
+    setAttempted(true);
+    if (missing.length) {
+      document
+        .getElementById(`question-${missing[0].id}`)
+        ?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return toast.error(
+        missing.length === 1
+          ? "One required question left"
+          : `${missing.length} required questions left`,
+      );
+    }
     setSubmitting(true);
     try {
-      const anonymousId = getAnonymousId();
-      await api.post(`/polls/${pollId}/vote`, {
+      await api.polls.vote(
+        pollId,
         answers,
-        anonymousId: poll.isAnonymous ? anonymousId : undefined,
-      });
-      localStorage.setItem(`socketpoll_voted_${pollId}`, "true");
-      localStorage.setItem(`socketpoll_answers_${pollId}`, JSON.stringify(answers));
-      setSubmitted(true);
-      toast.success("Response submitted!");
-    } catch (err: any) {
-      toast.error(err.response?.data?.message || "Failed to submit");
+        authStatus === "authenticated" ? undefined : getAnonymousId(),
+      );
+      localStorage.setItem(answersKey(pollId), JSON.stringify(answers));
+      setMyAnswers(answers);
+      setVoted(true);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (err) {
+      if (errorStatus(err) === 409) {
+        setVoted(true);
+        toast.info("You've already responded — here are the results");
+      } else toast.error(errorMessage(err, "Couldn't submit your response"));
     } finally {
       setSubmitting(false);
     }
   };
 
-  if (loading) {
-    return (
-      <div className="max-w-2xl mx-auto px-4 py-12 space-y-4">
-        {[...Array(3)].map((_, i) => (
-          <div key={i} className="h-32 rounded-xl bg-muted animate-pulse" />
-        ))}
-      </div>
-    );
-  }
+  const share = async () => {
+    const url = pollUrl(pollId);
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: poll?.title, url });
+        return;
+      } catch {
+        /* user cancelled — fall through to copy */
+      }
+    }
+    (await copyToClipboard(url)) ? toast.success("Link copied") : toast.error("Couldn't copy link");
+  };
 
-  if (error) {
-    return (
-      <div className="max-w-xl mx-auto px-4 py-12 flex items-center justify-center h-screen">
-        <Card className="p-12 text-center">
-          <AlertCircle className="h-12 w-12 mx-auto text-destructive/60 mb-4" />
-          <h1 className="font-bold text-xl mb-2">OOPs ... 😟</h1>
-          <h2 className="font-semibold text-xl mb-2"> The poll is unavailable!</h2> 
-          <p className="text-muted-foreground">{error}</p>
-        </Card>
-      </div>
-    );
-  }
+  const needsSignIn = poll?.requireAuth && authStatus !== "authenticated" && !showResults;
 
-  const isExpired = !!poll?.expiresAt && Date.now() > new Date(poll.expiresAt).getTime();
+  return (
+    <div className="relative min-h-screen">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-dots mask-fade-b opacity-70" />
 
-  const canVote = poll?.isPublished && !poll?.isClosed && !isExpired;
-
-  // ── Submitted / Already Voted results state ───────────────────────────────
-  if (submitted) {
-    return (
-      <div className="min-h-screen bg-background relative flex items-center justify-center p-4">
-        {/* Background Animated Blobs */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="blob bg-primary/20 w-[500px] h-[500px] top-[-10%] left-[-10%] animate-float" />
-          <div className="blob bg-violet-500/20 w-[400px] h-[400px] bottom-[10%] right-[-5%] animate-float-delayed" />
+      <header className="relative mx-auto flex h-14 max-w-2xl items-center justify-between px-5">
+        <Logo />
+        <div className="flex items-center gap-2">
+          {poll && poll.status === "live" && (
+            <LiveIndicator
+              connected={connected}
+              viewers={viewers}
+              className="hidden sm:inline-flex"
+            />
+          )}
+          <ThemeToggle />
         </div>
+      </header>
 
-        <div className="w-full max-w-2xl animate-fade-in relative z-10 py-10">
-          <Card className="glass-card shadow-2xl border-white/20 p-6 sm:p-8">
-            
-            {/* Header Success / Connection Status */}
-            <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-              <div className="flex items-center gap-2.5">
-                <div className="h-10 w-10 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center">
-                  <CheckCircle2 className="h-5 w-5 text-emerald-600" />
-                </div>
-                <div>
-                  <h2 className="font-display text-xl font-bold">Response Submitted!</h2>
-                  <p className="text-xs text-muted-foreground">Thank you for voting.</p>
-                </div>
-              </div>
-
-              <div
-                className={cn(
-                  "flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold backdrop-blur-md border border-white/10 shadow-sm transition-all duration-300",
-                  liveConnected 
-                    ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/20" 
-                    : "bg-amber-500/10 text-amber-600 border-amber-500/20"
-                )}
-              >
-                {liveConnected ? (
-                  <>
-                    <Wifi className="h-3 w-3 animate-pulse text-emerald-600" />
-                    <span>Live results connected</span>
-                  </>
-                ) : (
-                  <>
-                    <WifiOff className="h-3 w-3 text-amber-600" />
-                    <span>Connecting live updates...</span>
-                  </>
-                )}
-              </div>
-            </div>
-
-            <Separator className="mb-6 opacity-30" />
-
-            {/* Poll Title */}
+      <main className="relative mx-auto max-w-2xl px-5 pb-28 pt-6 sm:pt-10">
+        {error ? (
+          <Card className="px-6 py-16 text-center animate-fade-up">
+            <p className="font-mono text-sm text-brand">Unavailable</p>
+            <h1 className="mt-2 text-xl font-semibold">We couldn't open this poll</h1>
+            <p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">{error}</p>
+            <Button asChild variant="outline" className="mt-6">
+              <Link to="/">Go to SocketPoll</Link>
+            </Button>
+          </Card>
+        ) : !poll ? (
+          <div className="space-y-4">
+            <Skeleton className="h-5 w-20 rounded-full" />
+            <Skeleton className="h-9 w-3/4" />
+            <Skeleton className="h-4 w-1/2" />
+            <Skeleton className="mt-8 h-56 rounded-xl" />
+          </div>
+        ) : (
+          <div className="animate-fade-up">
+            {/* Poll header */}
             <div className="mb-8">
-              <h1 className="font-display text-2xl sm:text-3xl font-bold leading-tight">
-                {poll?.title}
-              </h1>
-              {poll?.description && (
-                <p className="text-muted-foreground mt-2 text-base">{poll.description}</p>
-              )}
-              
-              <div className="flex flex-wrap items-center gap-2 mt-4 text-xs text-muted-foreground">
-                <span className="font-medium bg-secondary/50 px-2.5 py-1 rounded-md">
-                  {totalVotes} {totalVotes === 1 ? "response" : "responses"} total
-                </span>
-                {poll?.expiresAt && (
-                  <span className="font-medium bg-secondary/50 px-2.5 py-1 rounded-md">
-                    Expires {formatDate(poll.expiresAt)}
+              <div className="mb-3 flex flex-wrap items-center gap-2">
+                <StatusBadge status={poll.status} />
+                {poll.expiresAt && poll.status === "live" && (
+                  <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+                    <Clock className="size-3" /> Closes {timeAgo(poll.expiresAt)}
                   </span>
                 )}
               </div>
-            </div>
-
-            {/* Live Changing Bar Charts */}
-            <div className="space-y-8">
-              {results.length === 0 ? (
-                <div className="py-12 text-center text-muted-foreground animate-pulse">
-                  Loading live results...
-                </div>
-              ) : (
-                results
-                  .sort((a, b) => a.order - b.order)
-                  .map((q, qi) => (
-                    <div
-                      key={q.questionId}
-                      className="space-y-4 animate-fade-in"
-                      style={{ animationDelay: `${qi * 80}ms` }}
-                    >
-                      <div className="flex items-start gap-3 justify-between">
-                        <div className="flex items-start gap-3">
-                          <span className="flex items-center justify-center h-6 w-6 rounded-full bg-primary/10 text-primary text-xs font-bold shrink-0 mt-0.5">
-                            {qi + 1}
-                          </span>
-                          <h3 className="text-lg font-semibold leading-snug">{q.question}</h3>
-                        </div>
-                        <span className="text-xs font-medium text-muted-foreground whitespace-nowrap bg-muted px-2 py-0.5 rounded">
-                          {q.totalAnswers} {q.totalAnswers === 1 ? "vote" : "votes"}
-                        </span>
-                      </div>
-
-                      <div className="space-y-3.5 pl-9">
-                        {q.options
-                          .sort((a: any, b: any) => a.order - b.order)
-                          .map((opt: any, index: number) => {
-                            const isUserSelection = userVotedAnswers[q.questionId] === opt.optionId;
-                            return (
-                              <div
-                                key={opt.optionId}
-                                className={cn(
-                                  "group relative overflow-hidden rounded-xl border-2 p-4 transition-all duration-300",
-                                  isUserSelection
-                                    ? "border-primary bg-primary/5 shadow-md"
-                                    : "border-border/30 bg-background/30 hover:border-border/60"
-                                )}
-                              >
-                                {/* Background fill indicator */}
-                                <div
-                                  className={cn(
-                                    "absolute inset-y-0 left-0 bg-gradient-to-r opacity-10 transition-all duration-1000 ease-out",
-                                    COLORS[index % COLORS.length]
-                                  )}
-                                  style={{ width: `${opt.percentage}%` }}
-                                />
-
-                                <div className="relative z-10 flex items-center justify-between gap-4">
-                                  <div className="flex items-center gap-2 min-w-0">
-                                    <span className="font-medium truncate text-foreground">
-                                      {opt.text}
-                                    </span>
-                                    {isUserSelection && (
-                                      <span className="flex items-center gap-0.5 bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 text-[10px] font-bold px-1.5 py-0.5 rounded-full shrink-0">
-                                        <Check className="h-2.5 w-2.5" />
-                                        Your Choice
-                                      </span>
-                                    )}
-                                  </div>
-                                  <div className="flex items-center gap-2 shrink-0">
-                                    <span className="text-sm font-semibold text-foreground">
-                                      {opt.percentage}%
-                                    </span>
-                                    <span className="text-xs text-muted-foreground font-medium">
-                                      ({opt.votes} {opt.votes === 1 ? "vote" : "votes"})
-                                    </span>
-                                  </div>
-                                </div>
-
-                                {/* Custom beautiful progress bar at the bottom */}
-                                <div className="relative mt-2.5 h-1.5 w-full rounded-full bg-secondary/50 overflow-hidden">
-                                  <div
-                                    className={cn(
-                                      "h-full rounded-full bg-gradient-to-r transition-all duration-1000 ease-out",
-                                      COLORS[index % COLORS.length]
-                                    )}
-                                    style={{ width: `${opt.percentage}%` }}
-                                  />
-                                </div>
-                              </div>
-                            );
-                          })}
-                      </div>
-                    </div>
-                  ))
+              <h1 className="text-[28px] font-semibold leading-tight tracking-tight sm:text-[32px]">
+                {poll.title}
+              </h1>
+              {poll.description && (
+                <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">
+                  {poll.description}
+                </p>
               )}
-            </div>
-
-            <Separator className="my-8 opacity-30" />
-
-            {/* Footer / Sharing */}
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-              <span className="text-xs text-muted-foreground">
-                Live results update automatically as other users vote.
-              </span>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  copyToClipboard(`${window.location.origin}/poll/${pollId}`);
-                  toast.success("Poll link copied to clipboard!");
-                }}
-                className="w-full sm:w-auto shadow-sm gap-2"
-              >
-                <Share2 className="h-4 w-4" /> Share Poll Link
-              </Button>
-            </div>
-
-          </Card>
-        </div>
-      </div>
-    );
-  }
-
-  console.log("POLL:", poll);
-  console.log("EXPIRES:", poll?.expiresAt);
-  console.log("NOW:", new Date());
-  console.log(
-    "EXPIRED CHECK:",
-    !!poll?.expiresAt && Date.now() > new Date(poll.expiresAt).getTime(),
-  );
-  return (
-    <div className="min-h-screen bg-background relative flex items-center justify-center p-4">
-      {/* Background Animated Blobs for public pages */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="blob bg-primary/20 w-[500px] h-[500px] top-[-10%] left-[-10%] animate-float" />
-        <div className="blob bg-violet-500/20 w-[400px] h-[400px] bottom-[10%] right-[-5%] animate-float-delayed" />
-      </div>
-
-      <div className="w-full max-w-2xl animate-fade-in relative z-10 py-10">
-        <Card className="glass-card shadow-2xl border-white/20 p-6 sm:p-8">
-          {/* Poll header */}
-          <div className="mb-6 animate-fade-in">
-            <div className="flex flex-wrap items-center gap-2 mb-4">
-              {poll?.isClosed && (
-                <Badge variant="secondary" className="shadow-sm">
-                  Closed
-                </Badge>
-              )}
-
-              {isExpired && (
-                <Badge variant="warning" className="shadow-sm">
-                  Expired
-                </Badge>
-              )}
-              {poll?.isPublished && !poll?.isClosed && !isExpired && (
-                <Badge
-                  variant="success"
-                  className="shadow-sm bg-emerald-500/10 text-emerald-600 border-emerald-500/20"
-                >
-                  Live
-                </Badge>
-              )}
-              {poll?.isAnonymous ? (
-                <Badge variant="outline" className="bg-background/50 backdrop-blur-sm">
-                  <Users className="h-3.5 w-3.5 mr-1.5 opacity-70" />
-                  Anonymous
-                </Badge>
-              ) : (
-                <Badge variant="outline" className="bg-background/50 backdrop-blur-sm">
-                  <Lock className="h-3.5 w-3.5 mr-1.5 opacity-70" />
-                  Auth required
-                </Badge>
-              )}
-              {poll?.expiresAt && (
-                <Badge variant="outline" className="bg-background/50 backdrop-blur-sm">
-                  <Clock className="h-3.5 w-3.5 mr-1.5 opacity-70" />
-                  Expires {formatDate(poll.expiresAt)}
-                </Badge>
-              )}
-            </div>
-            <h1 className="font-display text-3xl sm:text-4xl font-bold leading-tight">
-              {poll?.title}
-            </h1>
-            {poll?.description && (
-              <p className="text-muted-foreground mt-3 text-lg">{poll.description}</p>
-            )}
-          </div>
-
-          <Separator className="mb-8 opacity-50" />
-
-          {/* Questions */}
-          <div className="space-y-6">
-            {poll?.questions
-              .sort((a, b) => a.order - b.order)
-              .map((q, qi) => (
-                <div
-                  key={q.id}
-                  className={cn("animate-fade-in space-y-4", !canVote && "opacity-70")}
-                  style={{ animationDelay: `${qi * 80}ms` }}
-                >
-                  <div className="flex items-start gap-3">
-                    <span className="flex items-center justify-center h-6 w-6 rounded-full bg-primary/10 text-primary text-xs font-bold shrink-0 mt-0.5">
-                      {qi + 1}
-                    </span>
-                    <div>
-                      <h3 className="text-lg font-medium leading-snug">{q.question}</h3>
-                      {q.isRequired && (
-                        <span className="text-xs font-medium text-destructive mt-1 inline-block">
-                          * Required
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="space-y-3 pl-9">
-                    {q.options.map((opt) => (
-                      <button
-                        key={opt.id}
-                        disabled={!canVote}
-                        onClick={() => handleSelect(q.id, opt.id)}
-                        className={cn(
-                          "w-full text-left px-5 py-4 rounded-xl border-2 text-sm font-medium transition-all duration-200 group relative overflow-hidden",
-                          answers[q.id] === opt.id
-                            ? "border-primary bg-primary/5 text-foreground shadow-[0_0_15px_rgba(99,102,241,0.15)]"
-                            : "border-border/50 bg-background/50 hover:border-primary/40 hover:bg-primary/5 hover:shadow-md",
-                          !canVote && "cursor-not-allowed",
-                        )}
-                      >
-                        <div className="flex items-center gap-4 relative z-10">
-                          <div
-                            className={cn(
-                              "h-5 w-5 rounded-full border-2 shrink-0 transition-all flex items-center justify-center",
-                              answers[q.id] === opt.id
-                                ? "border-primary"
-                                : "border-muted-foreground/40 group-hover:border-primary/40",
-                            )}
-                          >
-                            {answers[q.id] === opt.id && (
-                              <div className="h-2.5 w-2.5 rounded-full bg-primary animate-scale-in" />
-                            )}
-                          </div>
-                          <span
-                            className={cn(
-                              "text-base transition-colors",
-                              answers[q.id] === opt.id
-                                ? "font-semibold"
-                                : "text-muted-foreground group-hover:text-foreground",
-                            )}
-                          >
-                            {opt.text}
-                          </span>
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              ))}
-          </div>
-
-          {canVote ? (
-            <div className="mt-10 pt-6 border-t border-white/10">
-              <Button
-                className="w-full sm:w-auto min-w-[200px] h-12 text-base shadow-lg shadow-primary/20 transition-all hover:shadow-xl hover:-translate-y-0.5"
-                size="lg"
-                onClick={handleSubmit}
-                loading={submitting}
-              >
-                Submit response
-              </Button>
-            </div>
-          ) : (
-            <div className="mt-8 p-5 text-center rounded-xl bg-muted/50 border border-white/10">
-              <p className="text-sm font-medium text-muted-foreground flex items-center justify-center gap-2">
-                <AlertCircle className="h-4 w-4" />
-                {poll?.isClosed
-                  ? "This poll has been closed by the creator."
-                  : isExpired
-                    ? "This poll has expired and is no longer accepting responses."
-                    : "This poll is not currently accepting responses."}
+              <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+                {poll.creator?.name && <span>by {poll.creator.name}</span>}
+                <span className="inline-flex items-center gap-1">
+                  <Users className="size-3.5" />
+                  {pluralize(results?.totalResponses ?? poll.responseCount, "response")}
+                </span>
+                {poll.isAnonymous && <span>Anonymous</span>}
               </p>
             </div>
+
+            {showResults ? (
+              <ResultsView
+                poll={poll}
+                results={results}
+                myAnswers={myAnswers}
+                justVoted={voted && Object.keys(myAnswers).length > 0}
+                onShare={share}
+              />
+            ) : needsSignIn ? (
+              <Card className="flex flex-col items-center px-6 py-12 text-center">
+                <div className="flex size-10 items-center justify-center rounded-lg border border-border bg-muted">
+                  <Lock className="size-4 text-muted-foreground" />
+                </div>
+                <h2 className="mt-4 text-base font-semibold">Sign in to respond</h2>
+                <p className="mt-1 max-w-sm text-sm text-muted-foreground">
+                  The creator asked for one response per account on this poll.
+                </p>
+                <Button asChild className="mt-6">
+                  <Link to={`/login?next=${encodeURIComponent(location.pathname)}`}>
+                    Sign in to vote <ArrowRight />
+                  </Link>
+                </Button>
+              </Card>
+            ) : (
+              <>
+                {/* Ballot */}
+                <div className="space-y-4">
+                  {poll.questions.map((q, qi) => {
+                    const invalid = attempted && q.isRequired && !answers[q.id];
+                    return (
+                      <Card
+                        key={q.id}
+                        id={`question-${q.id}`}
+                        className={cn(
+                          "p-5 transition-shadow sm:p-6",
+                          invalid && "ring-1 ring-destructive/50",
+                        )}
+                      >
+                        <fieldset>
+                          <legend className="mb-4 flex w-full items-start justify-between gap-3">
+                            <span className="text-[15px] font-medium leading-snug">
+                              <span className="tabular mr-2 text-muted-foreground">{qi + 1}.</span>
+                              {q.question}
+                            </span>
+                            <span className="shrink-0 pt-0.5 text-xs text-muted-foreground">
+                              {q.isRequired ? (
+                                invalid ? (
+                                  <span className="text-destructive">Required</span>
+                                ) : (
+                                  "Required"
+                                )
+                              ) : (
+                                "Optional"
+                              )}
+                            </span>
+                          </legend>
+                          <div role="radiogroup" className="space-y-2">
+                            {q.options.map((o) => {
+                              const checked = answers[q.id] === o.id;
+                              return (
+                                <label
+                                  key={o.id}
+                                  className={cn(
+                                    "flex cursor-pointer items-center gap-3 rounded-lg border px-4 py-3 text-sm transition-[border-color,background-color,box-shadow] duration-150",
+                                    "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/30",
+                                    checked
+                                      ? "border-foreground/80 bg-muted/60 shadow-xs"
+                                      : "border-border hover:border-border-strong hover:bg-muted/40",
+                                  )}
+                                >
+                                  <input
+                                    type="radio"
+                                    name={q.id}
+                                    value={o.id}
+                                    checked={checked}
+                                    onChange={() => setAnswers((a) => ({ ...a, [q.id]: o.id }))}
+                                    className="sr-only"
+                                  />
+                                  <span
+                                    className={cn(
+                                      "flex size-4 shrink-0 items-center justify-center rounded-full border transition-colors",
+                                      checked
+                                        ? "border-primary bg-primary"
+                                        : "border-border-strong",
+                                    )}
+                                  >
+                                    {checked && (
+                                      <Check
+                                        className="size-2.5 text-primary-foreground"
+                                        strokeWidth={3.5}
+                                      />
+                                    )}
+                                  </span>
+                                  <span className={cn(checked && "font-medium")}>{o.text}</span>
+                                </label>
+                              );
+                            })}
+                          </div>
+                          {!q.isRequired && answers[q.id] && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setAnswers((a) => {
+                                  const { [q.id]: _removed, ...rest } = a;
+                                  return rest;
+                                })
+                              }
+                              className="mt-3 text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                            >
+                              Clear selection
+                            </button>
+                          )}
+                        </fieldset>
+                      </Card>
+                    );
+                  })}
+                </div>
+
+                {/* Submit bar */}
+                <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-background/85 backdrop-blur-md sm:static sm:mt-6 sm:border-0 sm:bg-transparent sm:backdrop-blur-none">
+                  <div className="mx-auto flex max-w-2xl items-center justify-between gap-4 px-5 py-3 sm:px-0 sm:py-0">
+                    <div className="min-w-0 flex-1">
+                      <p className="tabular text-sm text-muted-foreground">
+                        {answeredCount} of {poll.questions.length} answered
+                      </p>
+                      <div className="mt-1.5 h-1 max-w-[200px] overflow-hidden rounded-full bg-border">
+                        <div
+                          className="h-full rounded-full bg-brand transition-[width] duration-500 ease-out-expo"
+                          style={{ width: `${(answeredCount / poll.questions.length) * 100}%` }}
+                        />
+                      </div>
+                    </div>
+                    <Button size="lg" onClick={submit} loading={submitting}>
+                      Submit response <ArrowRight />
+                    </Button>
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
+        )}
+
+        <p className="mt-16 text-center text-xs text-muted-foreground">
+          Powered by{" "}
+          <Link to="/" className="font-medium text-foreground underline-offset-4 hover:underline">
+            SocketPoll
+          </Link>{" "}
+          ·{" "}
+          <Link to="/register" className="underline-offset-4 hover:text-foreground hover:underline">
+            Create your own poll
+          </Link>
+        </p>
+      </main>
+    </div>
+  );
+}
+
+function ResultsView({
+  poll,
+  results,
+  myAnswers,
+  justVoted,
+  onShare,
+}: {
+  poll: Poll;
+  results: PollResults | null;
+  myAnswers: Record<string, string>;
+  justVoted: boolean;
+  onShare: () => void;
+}) {
+  return (
+    <div className="space-y-4">
+      <Card className="flex items-center gap-3 p-4">
+        <span
+          className={cn(
+            "flex size-9 shrink-0 items-center justify-center rounded-full",
+            poll.status === "live"
+              ? "bg-success-soft text-success"
+              : "bg-muted text-muted-foreground",
           )}
-        </Card>
-      </div>
+        >
+          {poll.status === "live" ? (
+            <CheckCircle2 className="size-[18px]" />
+          ) : (
+            <Lock className="size-4" />
+          )}
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-medium">
+            {poll.status === "live"
+              ? justVoted
+                ? "Thanks — your response is in"
+                : "You've already responded"
+              : "This poll is closed"}
+          </p>
+          <p className="text-sm text-muted-foreground">
+            {poll.status === "live"
+              ? "Results update live as others vote."
+              : "These are the final results."}
+          </p>
+        </div>
+        <Button variant="outline" size="sm" onClick={onShare}>
+          <Share2 /> Share
+        </Button>
+      </Card>
+
+      {!results
+        ? [0, 1].map((i) => <Skeleton key={i} className="h-48 rounded-xl" />)
+        : results.results.map((q, qi) => (
+            <Card key={q.questionId} className="p-5 sm:p-6">
+              <div className="mb-4 flex items-start justify-between gap-3">
+                <h3 className="text-[15px] font-medium leading-snug">
+                  <span className="tabular mr-2 text-muted-foreground">{qi + 1}.</span>
+                  {q.question}
+                </h3>
+                <span className="tabular shrink-0 pt-0.5 text-xs text-muted-foreground">
+                  {pluralize(q.totalAnswers, "vote")}
+                </span>
+              </div>
+              <ResultBars question={q} highlightOptionId={myAnswers[q.questionId]} />
+            </Card>
+          ))}
     </div>
   );
 }

@@ -1,11 +1,9 @@
 import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
-import { ApiError, UnauthorizedError } from "../utils/api.error";
+import { UnauthorizedError } from "../utils/api.error";
 import { env } from "../config/env.config";
 
-const JWT_SECRET = env.JWT_ACCESS_SECRET;
-
-interface JWTPayload {
+export interface JWTPayload {
   id: string;
   email: string;
 }
@@ -17,37 +15,34 @@ declare global {
     }
   }
 }
-// ✅ Return null instead of throwing
+
 function extractToken(req: Request): string | null {
-  const authHeader = req.headers.authorization;
-
-  if (!authHeader?.startsWith("Bearer ")) {
-    return null; // ← return null, don't throw
-  }
-  return authHeader.split(" ")[1];
+  const header = req.headers.authorization;
+  if (header?.startsWith("Bearer ")) return header.slice(7).trim() || null;
+  return null;
 }
 
-export function authenticate(req: Request, res: Response, next: NextFunction) {
-  const token = extractToken(req);
-  if (!token) return next(new UnauthorizedError("No token provided")); // ← authenticate still throws
-
+export function verifyToken(token: string): JWTPayload | null {
   try {
-    const payload = jwt.verify(token, JWT_SECRET) as JWTPayload;
-    req.user = payload;
-    next();
+    const payload = jwt.verify(token, env.JWT_ACCESS_SECRET) as JWTPayload;
+    return payload?.id ? { id: payload.id, email: payload.email } : null;
   } catch {
-    next(new UnauthorizedError("Invalid or expired token"));
+    return null;
   }
 }
 
-export function optionalAuthenticate(req: Request, res: Response, next: NextFunction) {
-  const token = extractToken(req); // ← now safely returns null
-  if (token) {
-    try {
-      const payload = jwt.verify(token, JWT_SECRET) as JWTPayload;
-      req.user = payload;
-    } catch {
-    }
-  }
+export function authenticate(req: Request, _res: Response, next: NextFunction) {
+  const token = extractToken(req);
+  if (!token) return next(new UnauthorizedError("Authentication required"));
+  const payload = verifyToken(token);
+  if (!payload) return next(new UnauthorizedError("Session expired, please sign in again"));
+  req.user = payload;
+  next();
+}
+
+/** Attaches `req.user` when a valid token is present; never rejects the request. */
+export function optionalAuthenticate(req: Request, _res: Response, next: NextFunction) {
+  const token = extractToken(req);
+  if (token) req.user = verifyToken(token) ?? undefined;
   next();
 }

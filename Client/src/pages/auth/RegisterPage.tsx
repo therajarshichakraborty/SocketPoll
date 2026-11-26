@@ -1,112 +1,156 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { BarChart3, ArrowRight } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { ArrowRight, Check } from "lucide-react";
 import { Button } from "../../components/ui/button";
-import {
-  Input,
-  Label,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from "../../components/ui/index";
+import { Field, Input } from "../../components/ui/index";
 import { useAuthStore } from "../../store/auth.store";
 import { toast } from "../../components/ui/toast";
+import { errorMessage } from "../../lib/api";
+import { useDocumentTitle } from "../../lib/hooks";
+import { cn } from "../../lib/utils";
+import { AuthLayout } from "./AuthLayout";
+import { safeNext } from "./LoginPage";
+
+function strength(pw: string) {
+  let s = 0;
+  if (pw.length >= 8) s++;
+  if (pw.length >= 12) s++;
+  if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) s++;
+  if (/\d/.test(pw) || /[^A-Za-z0-9]/.test(pw)) s++;
+  return s;
+}
+const STRENGTH = ["Too short", "Weak", "Fair", "Good", "Strong"];
 
 export default function RegisterPage() {
+  useDocumentTitle("Create account");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const { register } = useAuthStore();
+  const [error, setError] = useState<string | null>(null);
+  const register = useAuthStore((s) => s.register);
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const score = useMemo(() => strength(password), [password]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (password.length < 6) return toast.error("Password must be at least 6 characters");
+    setError(null);
+    if (password.length < 8) return setError("Password must be at least 8 characters");
     setLoading(true);
     try {
-      await register(name, email, password);
-      toast.success("Account created!");
-      navigate("/dashboard");
-    } catch (err: any) {
-      toast.error(err.response?.data?.message || "Registration failed");
+      await register(name.trim(), email.trim(), password);
+      toast.success("Account created", "Let's make your first poll.");
+      navigate(safeNext(params.get("next") ?? "/polls/create"), { replace: true });
+    } catch (err) {
+      setError(errorMessage(err, "Could not create your account"));
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-4">
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="blob bg-primary/20 w-[500px] h-[500px] top-[-10%] left-[-10%] animate-float" />
-        <div className="blob bg-violet-500/20 w-[400px] h-[400px] bottom-[10%] right-[-5%] animate-float-delayed" />
-      </div>
-
-      <div className="w-full max-w-md animate-fade-in relative z-10">
-        <div className="flex items-center justify-center gap-2.5 mb-8">
-          <div className="h-10 w-10 rounded-xl bg-primary flex items-center justify-center shadow-lg">
-            <BarChart3 className="h-5 w-5 text-white" />
+    <AuthLayout
+      title="Create your account"
+      subtitle="Free forever for personal use. No card required."
+      footer={
+        <>
+          Already have an account?{" "}
+          <Link
+            to="/login"
+            className="font-medium text-foreground underline-offset-4 hover:underline"
+          >
+            Sign in
+          </Link>
+        </>
+      }
+    >
+      <form onSubmit={onSubmit} className="space-y-5" noValidate>
+        <Field label="Full name" htmlFor="name">
+          <Input
+            id="name"
+            autoComplete="name"
+            placeholder="Ada Lovelace"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            required
+            autoFocus
+          />
+        </Field>
+        <Field label="Work email" htmlFor="email">
+          <Input
+            id="email"
+            type="email"
+            autoComplete="email"
+            placeholder="you@company.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+        </Field>
+        <Field
+          label="Password"
+          htmlFor="password"
+          trailing={
+            password && (
+              <span
+                className={cn("text-xs", score >= 3 ? "text-success" : "text-muted-foreground")}
+              >
+                {STRENGTH[score]}
+              </span>
+            )
+          }
+        >
+          <Input
+            id="password"
+            type="password"
+            autoComplete="new-password"
+            placeholder="At least 8 characters"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+          <div className="grid grid-cols-4 gap-1 pt-1" aria-hidden>
+            {[1, 2, 3, 4].map((i) => (
+              <div
+                key={i}
+                className={cn(
+                  "h-1 rounded-full transition-colors duration-300",
+                  score >= i ? (score >= 3 ? "bg-success" : "bg-warning") : "bg-border",
+                )}
+              />
+            ))}
           </div>
-          <span className="font-display font-semibold text-2xl">
-            Socket<span className="text-primary">poll</span>
-          </span>
-        </div>
+        </Field>
 
-        <Card className="glass-card shadow-2xl border-white/20">
-          <CardHeader className="pb-4">
-            <CardTitle className="text-2xl">Create an account</CardTitle>
-            <CardDescription>Start collecting insights in minutes</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="space-y-1.5">
-                <Label htmlFor="name">Full name</Label>
-                <Input
-                  id="name"
-                  placeholder="Rajarshi Chakraborty"
-                  value={name}
-                  onChange={(e: any) => setName(e.target.value)}
-                  required
-                  autoFocus
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="email">Email</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="you@example.com"
-                  value={email}
-                  onChange={(e: any) => setEmail(e.target.value)}
-                  required
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="password">Password</Label>
-                <Input
-                  id="password"
-                  type="password"
-                  placeholder="Min. 6 characters"
-                  value={password}
-                  onChange={(e: any) => setPassword(e.target.value)}
-                  required
-                />
-              </div>
-              <Button type="submit" className="w-full" size="lg" loading={loading}>
-                Create account <ArrowRight className="h-4 w-4" />
-              </Button>
-            </form>
-            <p className="text-center text-sm text-muted-foreground mt-6">
-              Already have an account?{" "}
-              <Link to="/login" className="text-primary font-medium hover:underline">
-                Sign in
-              </Link>
-            </p>
-          </CardContent>
-        </Card>
-      </div>
-    </div>
+        {error && (
+          <div className="rounded-lg border border-destructive/20 bg-destructive-soft px-3 py-2.5 text-sm text-destructive animate-fade-in">
+            {error}
+          </div>
+        )}
+
+        <Button
+          type="submit"
+          size="lg"
+          className="w-full"
+          loading={loading}
+          disabled={!name.trim() || !email || !password}
+        >
+          Create account <ArrowRight />
+        </Button>
+
+        <ul className="space-y-1.5 pt-1 text-xs text-muted-foreground">
+          {[
+            "Unlimited polls & responses",
+            "Live results over WebSockets",
+            "Anonymous or sign-in voting",
+          ].map((t) => (
+            <li key={t} className="flex items-center gap-2">
+              <Check className="size-3.5 text-brand" /> {t}
+            </li>
+          ))}
+        </ul>
+      </form>
+    </AuthLayout>
   );
 }

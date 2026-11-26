@@ -1,72 +1,69 @@
 import { Server as HttpServer } from "node:http";
 import { Server as SocketServer, Socket } from "socket.io";
-import jwt from "jsonwebtoken";
-import { env } from "../common/config/env.config";
+import { allowedOrigins } from "../common/config/env.config";
+import { verifyToken } from "../common/middleware/auth.middleware";
+import { isUuid } from "../common/middleware/validate-params.middleware";
 import logger from "../common/config/logger.config";
 
-let io: SocketServer;
+let io: SocketServer | undefined;
 
-// ── Initialize Socket.io ──────────────────────────────────────────────────────
+export const pollRoom = (pollId: string) => `poll:${pollId}`;
+
+/** Max rooms a single socket may watch at once — stops one client from fanning out. */
+const MAX_ROOMS_PER_SOCKET = 20;
+
+/** Broadcast how many clients are currently watching a poll. */
+function emitPresence(pollId: string) {
+  if (!io) return;
+  const viewers = io.sockets.adapter.rooms.get(pollRoom(pollId))?.size ?? 0;
+  io.to(pollRoom(pollId)).emit("presence", { pollId, viewers });
+}
 
 export function initSocket(httpServer: HttpServer): SocketServer {
   io = new SocketServer(httpServer, {
-    cors: {
-      origin: [env.CLIENT_URL, "http://localhost:3000"],
-      methods: ["GET", "POST"],
-      credentials: true,
-    },
+    cors: { origin: allowedOrigins, methods: ["GET", "POST"], credentials: true },
+    pingInterval: 20_000,
+    pingTimeout: 20_000,
   });
 
+  // Auth is optional: anonymous viewers may watch public results.
   io.use((socket, next) => {
     const token = socket.handshake.auth?.token;
-    if (token) {
-      try {
-        const payload = jwt.verify(token, env.JWT_ACCESS_SECRET) as {
-          id: string;
-          email: string;
-        };
-        socket.data.user = payload;
-      } catch {
-        // invalid token — treat as anonymous
-      }
-    }
+    if (typeof token === "string" && token) socket.data.user = verifyToken(token) ?? undefined;
     next();
   });
 
-  // ── Connection handler ────────────────────────────────────────────────────
   io.on("connection", (socket: Socket) => {
-    const userId = socket.data.user?.id ?? "anonymous";
-    logger.info(`[socket] connected: ${socket.id} user: ${userId}`);
+    logger.info(`[socket] connected ${socket.id} user=${socket.data.user?.id ?? "anon"}`);
 
-    // ── Join a poll room ───────────────────────────────────────────────────
-    // Client emits: { pollId: "uuid" }
-    // Server puts socket in room "poll:POLL_ID"
-    socket.on("join_poll", (pollId: string) => {
-      if (!pollId || typeof pollId !== "string") return;
-      const room = `poll:${pollId}`;
-      socket.join(room);
-      logger.info(`[socket] ${socket.id} joined room ${room}`);
-      socket.emit("joined_poll", { pollId, room });
+    socket.on("join_poll", (pollId: unknown) => {
+      if (!isUuid(pollId)) return;
+      if (socket.rooms.size > MAX_ROOMS_PER_SOCKET) return;
+      socket.join(pollRoom(pollId));
+      socket.emit("joined_poll", { pollId });
+      emitPresence(pollId);
     });
 
-    // ── Leave a poll room ──────────────────────────────────────────────────
-    socket.on("leave_poll", (pollId: string) => {
-      const room = `poll:${pollId}`;
-      socket.leave(room);
-      logger.info(`[socket] ${socket.id} left room ${room}`);
+    socket.on("leave_poll", (pollId: unknown) => {
+      if (!isUuid(pollId)) return;
+      socket.leave(pollRoom(pollId));
+      emitPresence(pollId);
     });
 
-    // ── Disconnect ─────────────────────────────────────────────────────────
+    // `disconnecting` still has the rooms populated; recount once the socket has left.
+    socket.on("disconnecting", () => {
+      const watched = [...socket.rooms].filter((r) => r.startsWith("poll:")).map((r) => r.slice(5));
+      setImmediate(() => watched.forEach(emitPresence));
+    });
+
     socket.on("disconnect", (reason) => {
-      logger.info(`[socket] disconnected: ${socket.id} reason: ${reason}`);
+      logger.info(`[socket] disconnected ${socket.id} reason=${reason}`);
     });
   });
 
   logger.info("[socket] Socket.io initialized");
   return io;
 }
-
-// ── Get io instance (used by vote service to emit events) ────────────────────
 
 export function getIO(): SocketServer {
   if (!io) throw new Error("Socket.io not initialized. Call initSocket first.");

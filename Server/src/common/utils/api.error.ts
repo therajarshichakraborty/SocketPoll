@@ -5,7 +5,7 @@ export class ApiError extends Error {
     public code: string,
   ) {
     super(message);
-    this.name = "AppError";
+    this.name = "ApiError";
   }
 }
 
@@ -36,5 +36,11 @@ export class ConflictError extends ApiError {
 export class UnauthorizedError extends ApiError {
   constructor(message = "Unauthorized") {
     super(message, 401, "UNAUTHORIZED");
+  }
+}
+
+export class TooManyRequestsError extends ApiError {
+  constructor(message = "Too many requests, please slow down") {
+    super(message, 429, "RATE_LIMITED");
   }
 }

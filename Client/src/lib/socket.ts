@@ -1,28 +1,28 @@
 import { io, Socket } from "socket.io-client";
+import { API_URL, TOKEN_KEY } from "./api";
+
+const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || API_URL;
 
 let socket: Socket | null = null;
 
+/** Lazily-created singleton. The auth token is read on every (re)connect, not captured once. */
 export function getSocket(): Socket {
   if (!socket) {
-    socket = io(import.meta.env.VITE_SOCKET_URL || "http://localhost:4000", {
-      auth: { token: localStorage.getItem("token") },
-      autoConnect: true,
+    socket = io(SOCKET_URL, {
+      autoConnect: false,
       withCredentials: true,
       transports: ["websocket", "polling"],
+      auth: (cb) => cb({ token: localStorage.getItem(TOKEN_KEY) }),
+      reconnectionDelayMax: 5_000,
     });
   }
+  if (!socket.connected && !socket.active) socket.connect();
   return socket;
 }
 
-export function disconnectSocket() {
-  socket?.disconnect();
-  socket = null;
-}
-
-export function joinPollRoom(pollId: string) {
-  getSocket().emit("join_poll", pollId);
-}
-
-export function leavePollRoom(pollId: string) {
-  getSocket().emit("leave_poll", pollId);
+/** Force a fresh handshake (e.g. after sign-in/out so the server sees the new identity). */
+export function resetSocket() {
+  if (!socket) return;
+  socket.disconnect();
+  socket.connect();
 }

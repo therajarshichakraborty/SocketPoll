@@ -4,25 +4,38 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium ring-offset-background transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98]",
+  [
+    "relative inline-flex select-none items-center justify-center gap-1.5 whitespace-nowrap font-medium",
+    "transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-out",
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+    "disabled:pointer-events-none disabled:opacity-50 active:translate-y-px",
+    "[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  ],
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground shadow hover:bg-primary/90",
-        destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
-        outline: "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
-        secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
-        link: "text-primary underline-offset-4 hover:underline",
+        primary: "bg-primary text-primary-foreground shadow-button hover:bg-primary/90",
+        brand: "bg-brand text-brand-foreground shadow-button hover:bg-brand/90",
+        outline:
+          "border border-border bg-card text-foreground shadow-xs hover:border-border-strong hover:bg-muted/60",
+        secondary: "bg-muted text-foreground hover:bg-muted/70 dark:hover:bg-muted/80",
+        ghost: "text-muted-foreground hover:bg-muted hover:text-foreground",
+        destructive:
+          "bg-destructive text-destructive-foreground shadow-button hover:bg-destructive/90",
+        "destructive-ghost": "text-destructive hover:bg-destructive-soft",
+        link: "text-foreground underline-offset-4 hover:underline px-0 h-auto",
       },
       size: {
-        default: "h-10 px-4 py-2",
-        sm: "h-8 rounded-md px-3 text-xs",
-        lg: "h-12 rounded-lg px-8 text-base",
-        icon: "h-10 w-10",
+        xs: "h-7 rounded-md px-2.5 text-xs [&_svg]:size-3.5",
+        sm: "h-8 rounded-md px-3 text-sm [&_svg]:size-3.5",
+        md: "h-9 rounded-lg px-3.5 text-sm",
+        lg: "h-11 rounded-lg px-5 text-base",
+        icon: "size-9 rounded-lg",
+        "icon-sm": "size-8 rounded-md [&_svg]:size-3.5",
+        "icon-xs": "size-7 rounded-md [&_svg]:size-3.5",
       },
     },
-    defaultVariants: { variant: "default", size: "default" },
+    defaultVariants: { variant: "primary", size: "md" },
   },
 );
 
@@ -32,37 +45,37 @@ export interface ButtonProps
   loading?: boolean;
 }
 
+const Spinner = ({ className }: { className?: string }) => (
+  <svg className={cn("animate-spin", className)} viewBox="0 0 24 24" fill="none" aria-hidden>
+    <circle cx="12" cy="12" r="9" stroke="currentColor" strokeOpacity=".25" strokeWidth="3" />
+    <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+  </svg>
+);
+
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant, size, asChild = false, loading, children, disabled, ...props }, ref) => {
     const Comp = asChild ? Slot : "button";
     return (
       <Comp
-        className={cn(buttonVariants({ variant, size, className }))}
         ref={ref}
+        className={cn(buttonVariants({ variant, size }), className)}
         disabled={disabled || loading}
+        aria-busy={loading || undefined}
         {...props}
       >
-        {loading ? (
-          <span className="flex items-center gap-2">
-            <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
-              <circle
-                className="opacity-25"
-                cx="12"
-                cy="12"
-                r="10"
-                stroke="currentColor"
-                strokeWidth="4"
-              />
-              <path
-                className="opacity-75"
-                fill="currentColor"
-                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
-              />
-            </svg>
-            {children}
-          </span>
-        ) : (
+        {asChild ? (
           children
+        ) : (
+          <>
+            {loading && (
+              <span className="absolute inset-0 flex items-center justify-center">
+                <Spinner className="size-4" />
+              </span>
+            )}
+            <span className={cn("inline-flex items-center gap-1.5", loading && "invisible")}>
+              {children}
+            </span>
+          </>
         )}
       </Comp>
     );
@@ -70,4 +83,4 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 );
 Button.displayName = "Button";
 
-export { Button, buttonVariants };
+export { Button, buttonVariants, Spinner };

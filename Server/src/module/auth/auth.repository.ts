@@ -1,10 +1,11 @@
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { db } from "../../common/config/db.config";
 import { users } from "../../database/schema/user.schema";
 
 export async function findUserByEmailRepository(email: string) {
   return db.query.users.findFirst({
-    where: eq(users.email, email),
+    // Case-insensitive so accounts created before email normalisation still resolve.
+    where: eq(sql`lower(${users.email})`, email.toLowerCase()),
   });
 }
 

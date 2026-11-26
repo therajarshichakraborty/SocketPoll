@@ -1,5 +1,6 @@
 import { create } from "zustand";
-type Theme = "light" | "dark";
+
+export type Theme = "light" | "dark";
 
 interface ThemeState {
   theme: Theme;
@@ -7,24 +8,26 @@ interface ThemeState {
   set: (theme: Theme) => void;
 }
 
-const getInitial = (): Theme => {
-  const stored = localStorage.getItem("theme") as Theme;
-  if (stored) return stored;
+const initial = (): Theme => {
+  const stored = localStorage.getItem("theme");
+  if (stored === "light" || stored === "dark") return stored;
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 };
 
-export const useThemeStore = create<ThemeState>((set) => ({
-  theme: getInitial(),
-  toggle: () =>
-    set((s: any) => {
-      const next = s.theme === "dark" ? "light" : "dark";
-      localStorage.setItem("theme", next);
-      document.documentElement.classList.toggle("dark", next === "dark");
-      return { theme: next };
-    }),
+function apply(theme: Theme) {
+  const root = document.documentElement;
+  // Suppress transitions during the swap so every surface flips in the same frame.
+  root.classList.add("[&_*]:!transition-none");
+  root.classList.toggle("dark", theme === "dark");
+  localStorage.setItem("theme", theme);
+  requestAnimationFrame(() => root.classList.remove("[&_*]:!transition-none"));
+}
+
+export const useThemeStore = create<ThemeState>((set, get) => ({
+  theme: initial(),
+  toggle: () => get().set(get().theme === "dark" ? "light" : "dark"),
   set: (theme) => {
-    localStorage.setItem("theme", theme);
-    document.documentElement.classList.toggle("dark", theme === "dark");
+    apply(theme);
     set({ theme });
   },
 }));

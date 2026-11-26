@@ -1,123 +1,81 @@
-import { useEffect } from "react";
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { lazy, Suspense, useEffect } from "react";
+import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 
-import { Navbar } from "./components/layout/Navbar";
-import { ProtectedRoute } from "./components/layout/ProtectedRoute";
+import { AppShell } from "./components/layout/AppShell";
+import { FullPageLoader, GuestRoute, ProtectedRoute } from "./components/layout/ProtectedRoute";
 import { Toaster } from "./components/ui/toast";
+import { ConfirmDialog, TooltipProvider } from "./components/ui/overlay";
+import { useAuthStore } from "./store/auth.store";
 
-import { useThemeStore } from "./store/theme.store";
+// Route-level code splitting: marketing visitors never download the charting bundle.
+const LandingPage = lazy(() => import("./pages/home/LandingPage"));
+const PricingPage = lazy(() => import("./pages/public/PricingPage"));
+const LoginPage = lazy(() => import("./pages/auth/LoginPage"));
+const RegisterPage = lazy(() => import("./pages/auth/RegisterPage"));
+const DashboardPage = lazy(() => import("./pages/dashboard/DashboardPage"));
+const CreatePollPage = lazy(() => import("./pages/polls/CreatePollPage"));
+const AnalyticsPage = lazy(() => import("./pages/polls/AnalyticsPage"));
+const VotePage = lazy(() => import("./pages/polls/VotePage"));
+const NotFoundPage = lazy(() => import("./pages/public/NotFoundPage"));
 
-import LoginPage from "./pages/auth/LoginPage";
-import RegisterPage from "./pages/auth/RegisterPage";
-import DashboardPage from "./pages/dashboard/DashboardPage";
-import CreatePollPage from "./pages/polls/CreatePollPage";
-import VotePage from "./pages/polls/VotePage";
-import AnalyticsPage from "./pages/polls/AnalyticsPage";
-import LandingPage from "./pages/home/LandingPage";
-import PricingPage from "./pages/public/PricingPage";
-
-import { getSocket } from "./lib/socket";
-import { api } from "./lib/axios";
-
-function AppLayout() {
-  const location = useLocation();
-
-  const hideNavbar =
-    location.pathname.startsWith("/poll/") ||
-    location.pathname === "/" ||
-    location.pathname === "/pricing";
-
-  return (
-    <div className="min-h-screen bg-background">
-      {!hideNavbar && <Navbar />}
-
-      <main className={!hideNavbar ? "pt-24" : ""}>
-        <Routes>
-          <Route path="/" element={<LandingPage />} />
-          <Route path="/pricing" element={<PricingPage />} />
-          <Route path="/login" element={<LoginPage />} />
-
-          <Route path="/register" element={<RegisterPage />} />
-
-          {/* Public Vote Page */}
-          <Route path="/poll/:pollId" element={<VotePage />} />
-
-          {/* Protected */}
-          <Route
-            path="/dashboard"
-            element={
-              <ProtectedRoute>
-                <DashboardPage />
-              </ProtectedRoute>
-            }
-          />
-
-          <Route
-            path="/polls/create"
-            element={
-              <ProtectedRoute>
-                <CreatePollPage />
-              </ProtectedRoute>
-            }
-          />
-
-          <Route
-            path="/polls/:pollId/analytics"
-            element={
-              <ProtectedRoute>
-                <AnalyticsPage />
-              </ProtectedRoute>
-            }
-          />
-
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </main>
-
-      <Toaster />
-    </div>
-  );
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
 }
 
 export default function App() {
-  const { theme, set } = useThemeStore();
-
+  const bootstrap = useAuthStore((s) => s.bootstrap);
   useEffect(() => {
-    set(theme);
-  }, [theme, set]);
-
-  useEffect(() => {
-    const socket = getSocket();
-    const initializeApp = async () => {
-      try {
-        // verify auth
-        await api.get("/auth/me");
-
-        // connect socket only if authenticated
-        socket.connect();
-
-        socket.on("connect", () => {
-          console.log("Socket Connected:", socket.id);
-        });
-
-        socket.on("disconnect", () => {
-          console.log("Socket Disconnected");
-        });
-      } catch (error) {
-        console.log("User not authenticated");
-      }
-    };
-
-    initializeApp();
-
-    return () => {
-      socket.disconnect();
-    };
-  }, []);
+    bootstrap();
+  }, [bootstrap]);
 
   return (
     <BrowserRouter>
-      <AppLayout />
+      <TooltipProvider delayDuration={300}>
+        <ScrollToTop />
+        <Suspense fallback={<FullPageLoader />}>
+          <Routes>
+            <Route path="/" element={<LandingPage />} />
+            <Route path="/pricing" element={<PricingPage />} />
+            <Route
+              path="/login"
+              element={
+                <GuestRoute>
+                  <LoginPage />
+                </GuestRoute>
+              }
+            />
+            <Route
+              path="/register"
+              element={
+                <GuestRoute>
+                  <RegisterPage />
+                </GuestRoute>
+              }
+            />
+            <Route path="/poll/:pollId" element={<VotePage />} />
+
+            <Route
+              element={
+                <ProtectedRoute>
+                  <AppShell />
+                </ProtectedRoute>
+              }
+            >
+              <Route path="/dashboard" element={<DashboardPage />} />
+              <Route path="/polls/create" element={<CreatePollPage />} />
+              <Route path="/polls/:pollId/analytics" element={<AnalyticsPage />} />
+            </Route>
+
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </Suspense>
+        <Toaster />
+        <ConfirmDialog />
+      </TooltipProvider>
     </BrowserRouter>
   );
 }

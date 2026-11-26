@@ -1,56 +1,66 @@
 import { create } from "zustand";
-import { api } from "../lib/api";
+import { api, onUnauthorized, TOKEN_KEY } from "../lib/api";
+import { resetSocket } from "../lib/socket";
+import type { User } from "../lib/types";
+import { usePollsIndex } from "./polls.store";
 
-interface User {
-  id: string;
-  name: string;
-  email: string;
-  isVerified: boolean;
-}
+type Status = "idle" | "loading" | "authenticated" | "anonymous";
 
 interface AuthState {
   user: User | null;
-  token: string | null;
-  isLoading: boolean;
-  login: (email: string, password: string) => Promise<void>;
-  register: (name: string, email: string, password: string) => Promise<void>;
+  status: Status;
+  bootstrap: () => Promise<void>;
+  login: (email: string, password: string) => Promise<User>;
+  register: (name: string, email: string, password: string) => Promise<User>;
   logout: () => void;
-  fetchMe: () => Promise<void>;
 }
 
-export const useAuthStore = create<AuthState>((set) => ({
+export const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
-  token: localStorage.getItem("token"),
-  isLoading: false,
+  status: localStorage.getItem(TOKEN_KEY) ? "idle" : "anonymous",
+
+  /** Resolve the session once on app start. */
+  bootstrap: async () => {
+    if (!localStorage.getItem(TOKEN_KEY)) return set({ status: "anonymous", user: null });
+    if (get().status === "loading") return;
+    set({ status: "loading" });
+    try {
+      const user = await api.auth.me();
+      set({ user, status: "authenticated" });
+    } catch {
+      localStorage.removeItem(TOKEN_KEY);
+      set({ user: null, status: "anonymous" });
+    }
+  },
 
   login: async (email, password) => {
-    const { data } = await api.post("/auth/login", { email, password });
-    localStorage.setItem("token", data.data.token);
-    set({ user: data.data.user, token: data.data.token });
+    const { user, token } = await api.auth.login(email, password);
+    localStorage.setItem(TOKEN_KEY, token);
+    usePollsIndex.getState().reset();
+    set({ user, status: "authenticated" });
+    resetSocket();
+    return user;
   },
 
   register: async (name, email, password) => {
-    const { data } = await api.post("/auth/register", { name, email, password });
-    localStorage.setItem("token", data.data.token);
-    set({ user: data.data.user, token: data.data.token });
+    const { user, token } = await api.auth.register(name, email, password);
+    localStorage.setItem(TOKEN_KEY, token);
+    usePollsIndex.getState().reset();
+    set({ user, status: "authenticated" });
+    resetSocket();
+    return user;
   },
 
   logout: () => {
-    localStorage.removeItem("token");
-    set({ user: null, token: null });
-    window.location.href = "/login";
-  },
-
-  fetchMe: async () => {
-    try {
-      set({ isLoading: true });
-      const { data } = await api.get("/auth/me");
-      set({ user: data.data });
-    } catch {
-      localStorage.removeItem("token");
-      set({ user: null, token: null });
-    } finally {
-      set({ isLoading: false });
-    }
+    localStorage.removeItem(TOKEN_KEY);
+    set({ user: null, status: "anonymous" });
+    usePollsIndex.getState().reset();
+    resetSocket();
   },
 }));
+
+// Server rejected our token mid-session → drop to signed-out state; routes redirect.
+onUnauthorized(() => {
+  localStorage.removeItem(TOKEN_KEY);
+  useAuthStore.setState({ user: null, status: "anonymous" });
+});

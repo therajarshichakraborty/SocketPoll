@@ -1,184 +1,170 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Check, ArrowLeft, BarChart3, Sun, Moon } from "lucide-react";
+import { ArrowRight, Check, Minus, Plus } from "lucide-react";
+import { MarketingFooter, MarketingHeader } from "../../components/layout/Marketing";
 import { Button } from "../../components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "../../components/ui/index";
-import { useThemeStore } from "../../store/theme.store";
+import { Segmented } from "../../components/ui/index";
+import { useDocumentTitle } from "../../lib/hooks";
+import { cn } from "../../lib/utils";
+
+type Billing = "monthly" | "annual";
+
+const TIERS = [
+  {
+    name: "Free",
+    blurb: "For trying it out and personal use.",
+    price: { monthly: "₹0", annual: "₹0" },
+    unit: "forever",
+    cta: "Get started",
+    features: ["Up to 5 active polls", "Unlimited responses", "Live results & presence", "Response timeline"],
+  },
+  {
+    name: "Individual",
+    blurb: "For creators, educators and team leads.",
+    price: { monthly: "₹200", annual: "₹160" },
+    unit: "per month",
+    cta: "Start with Individual",
+    featured: true,
+    features: [
+      "Up to 200 polls per month",
+      "Everything in Free",
+      "CSV export",
+      "Scheduled auto-close",
+      "Priority support",
+    ],
+  },
+  {
+    name: "Enterprise",
+    blurb: "For organisations with security and scale needs.",
+    price: { monthly: "Custom", annual: "Custom" },
+    unit: "billed annually",
+    cta: "Contact sales",
+    features: ["Unlimited active polls", "Custom branding & domains", "SSO & advanced security", "Dedicated success manager"],
+  },
+];
+
+const FAQ = [
+  {
+    q: "Do people need an account to vote?",
+    a: "No. By default anyone with the link can respond, and each browser gets one vote. If you need one vote per person, turn on “Require sign-in” when creating the poll.",
+  },
+  {
+    q: "How real-time is “real-time”?",
+    a: "Votes are pushed over WebSockets. Bursts are batched into a single update every ~250ms, so results feel instant without hammering your audience's devices.",
+  },
+  {
+    q: "Can I see who voted for what?",
+    a: "Anonymous polls never link a response to an account. For signed-in polls, results are still shown in aggregate in the dashboard.",
+  },
+  {
+    q: "Can I change my plan later?",
+    a: "Yes — upgrade, downgrade or cancel any time. Your polls and results stay intact.",
+  },
+];
 
 export default function PricingPage() {
-  const [isAnnual, setIsAnnual] = useState(false);
-  const { theme, toggle } = useThemeStore();
+  useDocumentTitle("Pricing");
+  const [billing, setBilling] = useState<Billing>("monthly");
+  const [open, setOpen] = useState<number | null>(0);
 
   return (
-    <div className="min-h-screen bg-background relative flex flex-col">
-      {/* Animated Background */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="blob bg-primary/20 w-[600px] h-[600px] top-[-10%] left-[-10%] animate-float" />
-        <div className="blob bg-violet-500/20 w-[500px] h-[500px] bottom-[-10%] right-[-10%] animate-float-delayed" />
-      </div>
+    <div className="min-h-screen">
+      <MarketingHeader />
 
-      {/* Floating Navbar */}
-      <nav className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[95%] max-w-4xl border border-white/20 bg-background/60 backdrop-blur-xl rounded-full shadow-lg">
-        <div className="px-6 h-14 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2.5 group">
-            <div className="h-8 w-8 rounded-lg bg-primary flex items-center justify-center shadow-sm group-hover:shadow-md transition-shadow">
-              <BarChart3 className="h-4 w-4 text-white" />
-            </div>
-            <span className="font-display font-semibold text-lg tracking-tight">
-              Socket<span className="text-primary">Poll</span>
-            </span>
-          </Link>
-          <div className="flex items-center gap-4">
-            <Button variant="ghost" size="icon" onClick={toggle} className="rounded-full">
-              {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-            </Button>
-            <Link to="/login">
-              <Button variant="ghost" size="sm">Sign In</Button>
-            </Link>
-            <Link to="/register">
-              <Button size="sm" className="rounded-full">Get Started</Button>
-            </Link>
-          </div>
-        </div>
-      </nav>
-
-      <main className="flex-1 relative z-10 pt-32 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
-        <div className="text-center max-w-3xl mx-auto mb-16 animate-fade-in-up">
-          <Link to="/" className="inline-flex items-center text-sm font-medium text-muted-foreground hover:text-primary mb-6 transition-colors">
-            <ArrowLeft className="h-4 w-4 mr-2" /> Back to home
-          </Link>
-          <h1 className="text-4xl md:text-5xl font-display font-bold tracking-tight mb-4">
-            Simple, transparent <span className="gradient-text">pricing</span>
-          </h1>
-          <p className="text-lg text-muted-foreground">
-            Choose the plan that best fits your polling needs. No hidden fees.
+      <section className="relative overflow-hidden">
+        <div className="pointer-events-none absolute inset-0 bg-grid mask-radial" />
+        <div className="relative mx-auto max-w-6xl px-5 pb-12 pt-16 text-center sm:pt-24">
+          <p className="font-mono text-xs uppercase tracking-[0.14em] text-brand">Pricing</p>
+          <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">Simple, predictable pricing</h1>
+          <p className="mx-auto mt-4 max-w-lg text-muted-foreground">
+            Start free. Upgrade when your polls outgrow the basics. Voters never pay, and never need an account.
           </p>
-          
           <div className="mt-8 flex items-center justify-center gap-3">
-            <span className={`text-sm font-medium ${!isAnnual ? 'text-foreground' : 'text-muted-foreground'}`}>Monthly</span>
-            <button 
-              onClick={() => setIsAnnual(!isAnnual)}
-              className="relative inline-flex h-6 w-11 items-center rounded-full bg-primary/20 transition-colors"
-            >
-              <span className={`inline-block h-4 w-4 transform rounded-full bg-primary transition-transform ${isAnnual ? 'translate-x-6' : 'translate-x-1'}`} />
-            </button>
-            <span className={`text-sm font-medium flex items-center gap-2 ${isAnnual ? 'text-foreground' : 'text-muted-foreground'}`}>
-              Annually <span className="text-xs bg-emerald-500/10 text-emerald-600 px-2 py-0.5 rounded-full">Save 20%</span>
-            </span>
+            <Segmented<Billing>
+              value={billing}
+              onChange={setBilling}
+              options={[
+                { value: "monthly", label: "Monthly" },
+                { value: "annual", label: "Annual" },
+              ]}
+            />
+            <span className="rounded-full bg-success-soft px-2 py-0.5 text-xs font-medium text-success">Save 20%</span>
           </div>
         </div>
+      </section>
 
-        <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
-          
-          {/* Free Tier */}
-          <Card className="glass-card flex flex-col relative overflow-hidden animate-fade-in-up" style={{ animationDelay: "100ms" }}>
-            <CardHeader>
-              <CardTitle className="text-2xl font-bold">Free</CardTitle>
-              <CardDescription>Perfect for testing the waters.</CardDescription>
-            </CardHeader>
-            <CardContent className="flex-1">
-              <div className="mb-6">
-                <span className="text-4xl font-extrabold">₹0</span>
-                <span className="text-muted-foreground">/mo</span>
+      <section className="mx-auto max-w-6xl px-5 pb-24">
+        <div className="grid gap-4 md:grid-cols-3">
+          {TIERS.map((t) => (
+            <div
+              key={t.name}
+              className={cn(
+                "relative flex flex-col rounded-xl bg-card p-6 shadow-card",
+                t.featured && "shadow-elevated ring-1 ring-foreground/80",
+              )}
+            >
+              {t.featured && (
+                <span className="absolute right-5 top-5 rounded-full bg-brand-soft px-2 py-0.5 text-xs font-medium text-brand">
+                  Popular
+                </span>
+              )}
+              <h2 className="text-base font-semibold">{t.name}</h2>
+              <p className="mt-1 text-sm text-muted-foreground">{t.blurb}</p>
+              <div className="mt-6 flex items-baseline gap-2">
+                <span className="tabular text-4xl font-semibold tracking-tight">{t.price[billing]}</span>
+                <span className="text-sm text-muted-foreground">{t.unit}</span>
               </div>
-              <ul className="space-y-3 text-sm">
-                <li className="flex items-center gap-3 text-muted-foreground">
-                  <Check className="h-4 w-4 text-primary shrink-0" /> Up to 5 active polls
-                </li>
-                <li className="flex items-center gap-3 text-muted-foreground">
-                  <Check className="h-4 w-4 text-primary shrink-0" /> Basic analytics
-                </li>
-                <li className="flex items-center gap-3 text-muted-foreground">
-                  <Check className="h-4 w-4 text-primary shrink-0" /> Standard support
-                </li>
-                <li className="flex items-center gap-3 text-muted-foreground opacity-50">
-                  <span className="h-4 w-4 shrink-0 block" /> Custom branding
-                </li>
+              <Button asChild variant={t.featured ? "primary" : "outline"} className="mt-6 w-full">
+                <Link to="/register">
+                  {t.cta} {t.featured && <ArrowRight />}
+                </Link>
+              </Button>
+              <ul className="mt-6 space-y-2.5 border-t border-border pt-6 text-sm">
+                {t.features.map((f) => (
+                  <li key={f} className="flex items-start gap-2.5">
+                    <Check className={cn("mt-0.5 size-4 shrink-0", t.featured ? "text-brand" : "text-muted-foreground")} />
+                    {f}
+                  </li>
+                ))}
               </ul>
-            </CardContent>
-            <CardFooter>
-              <Link to="/register" className="w-full">
-                <Button variant="outline" className="w-full border-primary text-primary hover:bg-primary hover:text-primary-foreground">
-                  Get Started Free
-                </Button>
-              </Link>
-            </CardFooter>
-          </Card>
-
-          {/* Individual Tier */}
-          <Card className="glass-card flex flex-col relative overflow-hidden animate-fade-in-up border-primary shadow-xl shadow-primary/10 scale-105 z-10" style={{ animationDelay: "200ms" }}>
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground text-xs font-bold uppercase tracking-wider py-1 px-4 rounded-b-lg">
-              Most Popular
             </div>
-            <CardHeader className="pt-8">
-              <CardTitle className="text-2xl font-bold text-primary">Individual</CardTitle>
-              <CardDescription>For professionals and creators.</CardDescription>
-            </CardHeader>
-            <CardContent className="flex-1">
-              <div className="mb-6">
-                <span className="text-4xl font-extrabold">${isAnnual ? '160' : '200'}</span>
-                <span className="text-muted-foreground">/mo</span>
-              </div>
-              <ul className="space-y-3 text-sm">
-                <li className="flex items-center gap-3">
-                  <Check className="h-4 w-4 text-primary shrink-0" /> Up to 200 polls per month
-                </li>
-                <li className="flex items-center gap-3">
-                  <Check className="h-4 w-4 text-primary shrink-0" /> Advanced data visualization
-                </li>
-                <li className="flex items-center gap-3">
-                  <Check className="h-4 w-4 text-primary shrink-0" /> Export to CSV / PDF
-                </li>
-                <li className="flex items-center gap-3">
-                  <Check className="h-4 w-4 text-primary shrink-0" /> Priority 24/7 support
-                </li>
-              </ul>
-            </CardContent>
-            <CardFooter>
-              <Link to="/register" className="w-full">
-                <Button className="w-full shadow-lg shadow-primary/25">
-                  Start Individual Plan
-                </Button>
-              </Link>
-            </CardFooter>
-          </Card>
-
-          {/* Enterprise Tier */}
-          <Card className="glass-card flex flex-col relative overflow-hidden animate-fade-in-up" style={{ animationDelay: "300ms" }}>
-            <CardHeader>
-              <CardTitle className="text-2xl font-bold">Enterprise</CardTitle>
-              <CardDescription>For large organizations.</CardDescription>
-            </CardHeader>
-            <CardContent className="flex-1">
-              <div className="mb-6">
-                <span className="text-4xl font-extrabold">Custom</span>
-              </div>
-              <ul className="space-y-3 text-sm">
-                <li className="flex items-center gap-3 text-muted-foreground">
-                  <Check className="h-4 w-4 text-primary shrink-0" /> Unlimited active polls
-                </li>
-                <li className="flex items-center gap-3 text-muted-foreground">
-                  <Check className="h-4 w-4 text-primary shrink-0" /> Custom branding & domains
-                </li>
-                <li className="flex items-center gap-3 text-muted-foreground">
-                  <Check className="h-4 w-4 text-primary shrink-0" /> Dedicated success manager
-                </li>
-                <li className="flex items-center gap-3 text-muted-foreground">
-                  <Check className="h-4 w-4 text-primary shrink-0" /> SSO & Advanced Security
-                </li>
-              </ul>
-            </CardContent>
-            <CardFooter>
-              <Link to="/register" className="w-full">
-                <Button variant="outline" className="w-full">
-                  Contact Sales
-                </Button>
-              </Link>
-            </CardFooter>
-          </Card>
-
+          ))}
         </div>
-      </main>
+
+        <div className="mx-auto mt-24 max-w-2xl">
+          <h2 className="text-2xl font-semibold tracking-tight">Questions</h2>
+          <div className="mt-6 divide-y divide-border border-y border-border">
+            {FAQ.map((f, i) => (
+              <div key={f.q}>
+                <button
+                  className="flex w-full items-center justify-between gap-4 py-4 text-left text-[15px] font-medium"
+                  onClick={() => setOpen(open === i ? null : i)}
+                  aria-expanded={open === i}
+                >
+                  {f.q}
+                  {open === i ? (
+                    <Minus className="size-4 shrink-0 text-muted-foreground" />
+                  ) : (
+                    <Plus className="size-4 shrink-0 text-muted-foreground" />
+                  )}
+                </button>
+                <div
+                  className={cn(
+                    "grid transition-[grid-template-rows] duration-300 ease-out-expo",
+                    open === i ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
+                  )}
+                >
+                  <p className="overflow-hidden pb-0 text-sm leading-relaxed text-muted-foreground [&:not(:empty)]:mb-4">
+                    {f.a}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <MarketingFooter />
     </div>
   );
 }

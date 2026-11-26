@@ -1,51 +1,56 @@
-import express, { Application, Request, Response, NextFunction, json, urlencoded } from "express";
-import { requestLogger } from "./common/middleware/logger.middleware";
+import express, { Application, Request, Response, json, urlencoded } from "express";
 import cookieParser from "cookie-parser";
-import logger from "./common/config/logger.config";
-import pollRoutes from "./module/poll/poll.route";
-import voteRoutes from "./module/vote/vote.route";
-import analyticsRoutes from "./module/analytics/analytics.route";
-import { errorHandler } from "./common/utils/errorHandler";
-import authRoute from "./module/auth/auth.route";
 import cors from "cors";
-import { env } from "./common/config/env.config";
+import helmet from "helmet";
+
+import { requestLogger } from "./common/middleware/logger.middleware";
+import { errorHandler } from "./common/utils/errorHandler";
+import { allowedOrigins, env } from "./common/config/env.config";
+
+import authRoute from "./module/auth/auth.route";
+import pollRoutes from "./module/poll/poll.route";
+import analyticsRoutes, { pollAnalyticsRouter } from "./module/analytics/analytics.route";
+
+const startedAt = Date.now();
 
 export function createApp(): Application {
   const app: Application = express();
 
-  app.use(json({ limit: "10kb" }));
+  // Behind Render/Railway/Vercel proxies: makes req.ip the real client (rate limiting depends on it).
+  app.set("trust proxy", 1);
+  app.disable("x-powered-by");
+
+  app.use(helmet());
+  app.use(cors({ origin: allowedOrigins, credentials: true }));
+  app.use(json({ limit: "32kb" }));
   app.use(urlencoded({ extended: false }));
   app.use(cookieParser());
   app.use(requestLogger);
 
-  app.use(
-    cors({
-      origin: [env.CLIENT_URL, "http://localhost:3000"],
-      credentials: true,
-    })
-  );
-
-  // ── Health check ──────────────────────────────────────────────
+  // ── Health ────────────────────────────────────────────────────
   app.get("/health", (_req: Request, res: Response) => {
     res.json({
       status: "ok",
+      env: env.NODE_ENV,
+      uptime: Math.round((Date.now() - startedAt) / 1000),
       ts: Date.now(),
-      name: "My name is Rajarshi Chakraborty",
     });
   });
 
   // ── Routes ────────────────────────────────────────────────────
   app.use("/api/auth", authRoute);
-  app.use("/api/polls", pollRoutes);
-  app.use("/api/polls/:pollId/vote", voteRoutes);
-  app.use("/api/polls", analyticsRoutes);
   app.use("/api/analytics", analyticsRoutes);
+  // Poll-scoped analytics (/results, /summary, /timeline) are mounted before the generic poll
+  // router so static segments are never swallowed by `GET /:pollId`.
+  app.use("/api/polls", pollAnalyticsRouter);
+  app.use("/api/polls", pollRoutes);
 
-  // ── 404 handler ───────────────────────────────────────────────
-  app.use((_req: Request, res: Response) => {
+  // ── 404 ───────────────────────────────────────────────────────
+  app.use((req: Request, res: Response) => {
     res.status(404).json({
       success: false,
-      message: "this route is not found ,please try something else",
+      code: "NOT_FOUND",
+      message: `Route ${req.method} ${req.path} not found`,
     });
   });
 

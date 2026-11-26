@@ -11,7 +11,7 @@ async function main(): Promise<void> {
   await connectToDB();
   const app = createApp();
   const server = createServer(app);
-  initSocket(server); 
+  initSocket(server);
 
   server.listen(env.PORT, () => {
     logger.info(`Server is listening on port http://localhost:${env.PORT}`);

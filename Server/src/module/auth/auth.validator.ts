@@ -1,12 +1,17 @@
 import { z } from "zod";
 
+const email = z.string().trim().toLowerCase().pipe(z.email("Enter a valid email address").max(254));
+
 export const registerValidator = z.object({
-  name: z.string().min(2, "Name too short").max(80),
-  email: z.string().email("Invalid email"),
-  password: z.string().min(6, "Password must be at least 6 characters"),
+  name: z.string().trim().min(2, "Name must be at least 2 characters").max(80),
+  email,
+  password: z
+    .string()
+    .min(8, "Password must be at least 8 characters")
+    .max(128, "Password is too long"),
 });
 
 export const loginValidator = z.object({
-  email: z.string().email("Invalid email"),
-  password: z.string().min(1, "Password required"),
+  email,
+  password: z.string().min(1, "Password is required").max(128),
 });

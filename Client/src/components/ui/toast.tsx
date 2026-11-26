@@ -1,65 +1,73 @@
-import * as React from "react";
 import { create } from "zustand";
-import { X, CheckCircle2, AlertCircle, Info } from "lucide-react";
+import { CheckCircle2, AlertCircle, Info, X } from "lucide-react";
 import { cn } from "../../lib/utils";
 
 type ToastType = "success" | "error" | "info";
 
-interface Toast {
-  id: string;
+interface ToastItem {
+  id: number;
   message: string;
+  description?: string;
   type: ToastType;
 }
 
 interface ToastStore {
-  toasts: Toast[];
-  add: (message: string, type?: ToastType) => void;
-  remove: (id: string) => void;
+  toasts: ToastItem[];
+  add: (t: Omit<ToastItem, "id">) => void;
+  remove: (id: number) => void;
 }
 
-export const useToastStore = create<ToastStore>((set) => ({
+let seq = 0;
+const useToastStore = create<ToastStore>((set) => ({
   toasts: [],
-  add: (message, type = "info") => {
-    const id = Math.random().toString(36).slice(2);
-    set((s) => ({ toasts: [...s.toasts, { id, message, type }] }));
-    setTimeout(() => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })), 4000);
+  add: (t) => {
+    const id = ++seq;
+    // Keep the stack short — newest wins.
+    set((s) => ({ toasts: [...s.toasts.slice(-2), { ...t, id }] }));
+    setTimeout(() => set((s) => ({ toasts: s.toasts.filter((x) => x.id !== id) })), 4000);
   },
   remove: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
 }));
 
-export const toast = {
-  success: (msg: string) => useToastStore.getState().add(msg, "success"),
-  error: (msg: string) => useToastStore.getState().add(msg, "error"),
-  info: (msg: string) => useToastStore.getState().add(msg, "info"),
-};
+const push = (type: ToastType) => (message: string, description?: string) =>
+  useToastStore.getState().add({ type, message, description });
+
+export const toast = { success: push("success"), error: push("error"), info: push("info") };
 
 const icons = {
-  success: <CheckCircle2 className="h-4 w-4 text-emerald-500" />,
-  error: <AlertCircle className="h-4 w-4 text-red-500" />,
-  info: <Info className="h-4 w-4 text-blue-500" />,
+  success: <CheckCircle2 className="size-4 text-success" />,
+  error: <AlertCircle className="size-4 text-destructive" />,
+  info: <Info className="size-4 text-muted-foreground" />,
 };
 
 export function Toaster() {
   const { toasts, remove } = useToastStore();
   return (
-    <div className="fixed bottom-4 right-4 z-50 flex flex-col gap-2">
+    <div
+      aria-live="polite"
+      className="pointer-events-none fixed bottom-4 right-4 z-[60] flex w-[calc(100%-2rem)] max-w-sm flex-col gap-2"
+    >
       {toasts.map((t) => (
         <div
           key={t.id}
+          role="status"
           className={cn(
-            "flex items-center gap-3 rounded-xl border bg-card px-4 py-3 shadow-lg animate-fade-in min-w-[280px] max-w-[400px]",
-            t.type === "success" && "border-emerald-200 dark:border-emerald-800",
-            t.type === "error" && "border-red-200 dark:border-red-800",
-            t.type === "info" && "border-blue-200 dark:border-blue-800",
+            "pointer-events-auto flex items-start gap-3 rounded-lg bg-card px-3.5 py-3 shadow-elevated animate-slide-in-right",
           )}
         >
-          {icons[t.type]}
-          <p className="text-sm font-medium flex-1">{t.message}</p>
+          <span className="mt-0.5">{icons[t.type]}</span>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-medium text-foreground">{t.message}</p>
+            {t.description && (
+              <p className="mt-0.5 text-sm text-muted-foreground">{t.description}</p>
+            )}
+          </div>
           <button
             onClick={() => remove(t.id)}
-            className="text-muted-foreground hover:text-foreground"
+            className="rounded p-0.5 text-muted-foreground transition-colors hover:text-foreground"
+            aria-label="Dismiss"
           >
-            <X className="h-3.5 w-3.5" />
+            <X className="size-3.5" />
           </button>
         </div>
       ))}

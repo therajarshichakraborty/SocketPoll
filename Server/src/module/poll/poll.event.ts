@@ -1,39 +1,48 @@
-import { getIO } from "../../websockets/socket";
-import { getPollResultsRepository } from "../../module/analytics/analytics.repository";
+import { getIO, pollRoom } from "../../websockets/socket";
+import { getPollResultsRepository } from "../analytics/analytics.repository";
+import logger from "../../common/config/logger.config";
+import type { PollStatus } from "./poll.dto";
 
+/**
+ * Votes are coalesced per poll: a burst of N votes inside the window triggers one results
+ * query and one broadcast instead of N. Keeps the DB flat when a poll goes viral.
+ */
+const COALESCE_MS = 250;
+const pending = new Map<string, NodeJS.Timeout>();
 
-export async function emitVoteUpdate(pollId: string) {
+export function emitVoteUpdate(pollId: string) {
+  if (pending.has(pollId)) return;
+  pending.set(
+    pollId,
+    setTimeout(async () => {
+      pending.delete(pollId);
+      try {
+        const { totalResponses, results } = await getPollResultsRepository(pollId);
+        getIO().to(pollRoom(pollId)).emit("vote_update", {
+          pollId,
+          totalVotes: totalResponses,
+          results,
+          at: new Date().toISOString(),
+        });
+      } catch (err) {
+        logger.error({ message: "[socket] emitVoteUpdate failed", pollId, err });
+      }
+    }, COALESCE_MS),
+  );
+}
+
+export function emitPollStatus(pollId: string, status: PollStatus) {
   try {
-    const io = getIO();
-    const room = `poll:${pollId}`;
-
-    const results = await getPollResultsRepository(pollId);
-    const totalVotes = results.reduce((sum, q) => sum + q.totalAnswers, 0);
-
-    io.to(room).emit("vote_update", {
-      pollId,
-      totalVotes,
-      results,
-    });
+    getIO().to(pollRoom(pollId)).emit("poll_status", { pollId, status });
   } catch (err) {
-    console.error("[socket] emitVoteUpdate failed:", err);
+    logger.error({ message: "[socket] emitPollStatus failed", pollId, err });
   }
 }
 
-export function emitPollClosed(pollId: string) {
+export function emitPollDeleted(pollId: string) {
   try {
-    const io = getIO();
-    io.to(`poll:${pollId}`).emit("poll_closed", { pollId });
+    getIO().to(pollRoom(pollId)).emit("poll_deleted", { pollId });
   } catch (err) {
-    console.error("[socket] emitPollClosed failed:", err);
-  }
-}
-
-export function emitPollPublished(pollId: string) {
-  try {
-    const io = getIO();
-    io.to(`poll:${pollId}`).emit("poll_published", { pollId });
-  } catch (err) {
-    console.error("[socket] emitPollPublished failed:", err);
+    logger.error({ message: "[socket] emitPollDeleted failed", pollId, err });
   }
 }

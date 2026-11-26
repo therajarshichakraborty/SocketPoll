@@ -1,423 +1,402 @@
-import { useEffect, useState, useCallback } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useCallback, useEffect, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import {
-  Link2,
+  ArrowLeft,
+  Check,
+  Copy,
+  Download,
+  ExternalLink,
   Globe,
   Lock,
-  Users,
+  Rocket,
+  Unlock,
+  UserRound,
   Clock,
-  BarChart3,
-  ArrowLeft,
-  Wifi,
-  WifiOff,
+  CalendarDays,
+  Users,
 } from "lucide-react";
 import { Button } from "../../components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  Badge,
-  Progress,
-  Separator,
-} from "../../components/ui/index";
-import { api } from "../../lib/api";
+import { Card, CardHeader, EmptyState, Segmented, Skeleton } from "../../components/ui/index";
+import { LiveIndicator, ResultBars, Stat, StatusBadge } from "../../components/poll";
+import { TimelineChart } from "../../components/charts";
+import { PollActionsMenu, usePollMutations } from "../../components/PollActions";
 import { toast } from "../../components/ui/toast";
-import { formatDate, copyToClipboard } from "../../lib/utils";
-import { joinPollRoom, leavePollRoom, getSocket } from "../../lib/socket";
-import { cn } from "../../lib/utils";
+import { api, errorMessage, errorStatus } from "../../lib/api";
+import { useDocumentTitle, useNow, usePollRoom } from "../../lib/hooks";
 import {
-  PieChart,
-  Pie,
-  Cell,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  Tooltip,
-  ResponsiveContainer,
-} from "recharts";
+  copyToClipboard,
+  csvEscape,
+  downloadFile,
+  formatDateTime,
+  formatNumber,
+  pluralize,
+  pollUrl,
+  timeAgo,
+} from "../../lib/utils";
+import type { Poll, PollSummary, TimelinePoint } from "../../lib/types";
 
-const COLORS = [
-  "#6366f1",
-  "#8b5cf6",
-  "#ec4899",
-  "#14b8a6",
-  "#f59e0b",
-  "#3b82f6",
-  "#10b981",
-  "#ef4444",
-];
-
-interface OptionResult {
-  optionId: string;
-  text: string;
-  votes: number;
-  percentage: number;
-}
-interface QuestionResult {
-  questionId: string;
-  question: string;
-  order: number;
-  totalAnswers: number;
-  options: OptionResult[];
-}
-interface Poll {
-  id: string;
-  title: string;
-  description?: string;
-  isPublished: boolean;
-  isClosed: boolean;
-  isAnonymous: boolean;
-  requireAuth: boolean;
-  expiresAt?: string;
-  createdAt: string;
-}
+type Range = "hour" | "day";
 
 export default function AnalyticsPage() {
-  const { pollId } = useParams<{ pollId: string }>();
+  const { pollId = "" } = useParams();
   const navigate = useNavigate();
+  useNow(30_000);
+
   const [poll, setPoll] = useState<Poll | null>(null);
-  const [results, setResults] = useState<QuestionResult[]>([]);
-  const [totalVotes, setTotalVotes] = useState(0);
-  const [loading, setLoading] = useState(true);
-  const [publishing, setPublishing] = useState(false);
-  const [closing, setClosing] = useState(false);
-  const [liveConnected, setLiveConnected] = useState(false);
+  const [summary, setSummary] = useState<PollSummary | null>(null);
+  const [range, setRange] = useState<Range>("hour");
+  const [timeline, setTimeline] = useState<TimelinePoint[] | null>(null);
+  const [notFound, setNotFound] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  useDocumentTitle(poll?.title ?? "Analytics");
 
   useEffect(() => {
-    fetchData();
-    const cleanupSocket = setupSocket();
-    return () => {
-      if (cleanupSocket) cleanupSocket();
-      if (pollId) leavePollRoom(pollId);
-    };
+    setPoll(null);
+    setSummary(null);
+    setNotFound(false);
+    Promise.all([api.polls.get(pollId), api.polls.summary(pollId)])
+      .then(([p, s]) => {
+        setPoll(p);
+        setSummary(s);
+      })
+      .catch((err) => {
+        if ([403, 404].includes(errorStatus(err) ?? 0)) setNotFound(true);
+        else toast.error(errorMessage(err, "Couldn't load analytics"));
+      });
   }, [pollId]);
 
-  const fetchData = async () => {
-    try {
-      const [pollRes, summaryRes] = await Promise.all([
-        api.get(`/polls/${pollId}`),
-        api.get(`/polls/${pollId}/summary`),
-      ]);
-      setPoll(pollRes.data.data);
-      setResults(summaryRes.data.data.results || []);
-      setTotalVotes(summaryRes.data.data.totalVotes || 0);
-    } catch (err: any) {
-      toast.error("Failed to load analytics");
-    } finally {
-      setLoading(false);
-    }
-  };
+  const loadTimeline = useCallback(() => {
+    api.polls
+      .timeline(pollId, range)
+      .then((t) => setTimeline(t.points))
+      .catch(() => setTimeline([]));
+  }, [pollId, range]);
+  useEffect(() => {
+    setTimeline(null);
+    loadTimeline();
+  }, [loadTimeline]);
 
-  const setupSocket = () => {
-    if (!pollId) return;
-    const socket = getSocket();
-    joinPollRoom(pollId);
-
-    const onConnect = () => setLiveConnected(true);
-    const onDisconnect = () => setLiveConnected(false);
-    const onJoinedPoll = () => setLiveConnected(true);
-    
-    const onVoteUpdate = (data: { pollId: string; totalVotes: number; results: QuestionResult[] }) => {
-      if (data.pollId === pollId) {
-        setResults(data.results);
-        setTotalVotes(data.totalVotes);
-        toast.info("New response received!");
+  const { connected, viewers } = usePollRoom(pollId, {
+    onVote: (e) => {
+      if (!summary) return;
+      // Updaters stay pure (StrictMode runs them twice); the delta is computed once here.
+      const delta = Math.max(0, e.totalVotes - summary.totalResponses);
+      if (delta > 0) {
+        setTimeline((t) =>
+          t && t.length
+            ? [...t.slice(0, -1), { ...t[t.length - 1], votes: t[t.length - 1].votes + delta }]
+            : t,
+        );
       }
-    };
+      setSummary((s) => {
+        if (!s) return s;
+        return {
+          ...s,
+          totalResponses: e.totalVotes,
+          results: e.results,
+          responsesLastHour: summary.responsesLastHour + delta,
+          lastResponseAt: e.at,
+          firstResponseAt: s.firstResponseAt ?? e.at,
+        };
+      });
+    },
+    onStatus: (status) => setPoll((p) => (p ? { ...p, status, isClosed: status === "closed" } : p)),
+  });
 
-    const onPollClosed = ({ pollId: pid }: { pollId: string }) => {
-      if (pid === pollId) setPoll((p) => (p ? { ...p, isClosed: true } : p));
-    };
+  const mutations = usePollMutations((patch) => {
+    if (patch) setPoll((p) => (p ? { ...p, ...patch } : p));
+    else navigate("/dashboard", { replace: true });
+  });
 
-    socket.on("connect", onConnect);
-    socket.on("disconnect", onDisconnect);
-    socket.on("joined_poll", onJoinedPoll);
-    socket.on("vote_update", onVoteUpdate);
-    socket.on("poll_closed", onPollClosed);
-
-    setLiveConnected(socket.connected);
-
-    return () => {
-      socket.off("connect", onConnect);
-      socket.off("disconnect", onDisconnect);
-      socket.off("joined_poll", onJoinedPoll);
-      socket.off("vote_update", onVoteUpdate);
-      socket.off("poll_closed", onPollClosed);
-    };
+  const copy = async () => {
+    if (await copyToClipboard(pollUrl(pollId))) {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1600);
+    } else toast.error("Couldn't access clipboard");
   };
 
-  const handlePublish = async () => {
-    setPublishing(true);
-    try {
-      await api.patch(`/polls/${pollId}/publish`);
-      setPoll((p) => (p ? { ...p, isPublished: true } : p));
-      toast.success("Poll is now live!");
-    } catch (err: any) {
-      toast.error(err.response?.data?.message || "Failed to publish");
-    } finally {
-      setPublishing(false);
-    }
+  const exportCsv = () => {
+    if (!summary || !poll) return;
+    const rows = [["Question", "Option", "Votes", "Percentage"]];
+    summary.results.forEach((q) =>
+      q.options.forEach((o) =>
+        rows.push([q.question, o.text, String(o.votes), `${o.percentage}%`]),
+      ),
+    );
+    const slug = poll.title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "")
+      .slice(0, 48);
+    downloadFile(
+      `${slug || "poll"}-results.csv`,
+      rows.map((r) => r.map(csvEscape).join(",")).join("\n"),
+    );
+    toast.success("Exported results");
   };
 
-  const handleClose = async () => {
-    if (!confirm("Close this poll? Respondents will no longer be able to vote.")) return;
-    setClosing(true);
-    try {
-      await api.patch(`/polls/${pollId}/close`);
-      setPoll((p) => (p ? { ...p, isClosed: true } : p));
-      toast.success("Poll closed");
-    } catch (err: any) {
-      toast.error(err.response?.data?.message || "Failed to close");
-    } finally {
-      setClosing(false);
-    }
-  };
-
-  const handleCopyLink = () => {
-    copyToClipboard(`${window.location.origin}/poll/${pollId}`);
-    toast.success("Poll link copied!");
-  };
-
-  if (loading) {
+  if (notFound) {
     return (
-      <div className="max-w-4xl mx-auto px-4 py-12 space-y-4">
-        <div className="h-8 w-64 bg-muted rounded animate-pulse" />
-        <div className="grid grid-cols-3 gap-4">
-          {[...Array(3)].map((_, i) => (
-            <div key={i} className="h-24 bg-muted rounded-xl animate-pulse" />
-          ))}
-        </div>
-        {[...Array(2)].map((_, i) => (
-          <div key={i} className="h-48 bg-muted rounded-xl animate-pulse" />
-        ))}
-      </div>
+      <Card>
+        <EmptyState
+          title="Poll not found"
+          description="It may have been deleted, or it belongs to another account."
+          action={
+            <Button variant="outline" onClick={() => navigate("/dashboard")}>
+              <ArrowLeft /> Back to overview
+            </Button>
+          }
+        />
+      </Card>
     );
   }
 
-  const isExpired = poll?.expiresAt && new Date(poll.expiresAt) < new Date();
-  const isLive = poll?.isPublished && !poll?.isClosed && !isExpired;
+  if (!poll || !summary) return <AnalyticsSkeleton />;
+
+  const target = {
+    id: poll.id,
+    title: poll.title,
+    status: poll.status,
+    responseCount: summary.totalResponses,
+  };
+  const hasResponses = summary.totalResponses > 0;
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-10">
-      {/* Back */}
-      <Button variant="ghost" size="sm" className="mb-6" onClick={() => navigate("/dashboard")}>
-        <ArrowLeft className="h-4 w-4" /> Dashboard
-      </Button>
-
+    <div className="animate-fade-up">
       {/* Header */}
-      <div className="flex items-start justify-between gap-4 mb-6">
-        <div className="flex-1 min-w-0">
-          <div className="flex flex-wrap items-center gap-2 mb-2">
-            {poll?.isClosed && <Badge variant="secondary">Closed</Badge>}
-            {!poll?.isPublished && <Badge variant="outline">Draft</Badge>}
-            {isLive && <Badge variant="success">Live</Badge>}
-            {isExpired && <Badge variant="warning">Expired</Badge>}
-            <div
-              className={cn(
-                "flex items-center gap-1.5 text-xs font-medium",
-                liveConnected ? "text-emerald-600" : "text-muted-foreground",
-              )}
-            >
-              {liveConnected ? <Wifi className="h-3 w-3" /> : <WifiOff className="h-3 w-3" />}
-              {liveConnected ? "Live updates" : "Offline"}
+      <div className="mb-8 space-y-4">
+        <Link
+          to="/dashboard"
+          className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+        >
+          <ArrowLeft className="size-3.5" /> Overview
+        </Link>
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+          <div className="min-w-0 space-y-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <StatusBadge status={poll.status} />
+              {poll.status === "live" && <LiveIndicator connected={connected} viewers={viewers} />}
             </div>
-          </div>
-          <h1 className="font-display text-2xl font-semibold leading-tight">{poll?.title}</h1>
-          {poll?.description && (
-            <p className="text-muted-foreground text-sm mt-1">{poll.description}</p>
-          )}
-        </div>
-
-        {/* Actions */}
-        <div className="flex items-center gap-2 shrink-0">
-          <Button variant="outline" size="sm" onClick={handleCopyLink}>
-            <Link2 className="h-4 w-4" /> Share
-          </Button>
-          {!poll?.isPublished && (
-            <Button size="sm" onClick={handlePublish} loading={publishing}>
-              <Globe className="h-4 w-4" /> Publish
-            </Button>
-          )}
-          {poll?.isPublished && !poll?.isClosed && (
-            <Button variant="outline" size="sm" onClick={handleClose} loading={closing}>
-              <Lock className="h-4 w-4" /> Close poll
-            </Button>
-          )}
-        </div>
-      </div>
-
-      {/* Stats */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
-        {[
-          { label: "Total responses", value: totalVotes, icon: Users },
-          { label: "Questions", value: results.length, icon: BarChart3 },
-          { label: "Anonymous", value: poll?.isAnonymous ? "Yes" : "No", icon: Users },
-          { label: "Created", value: poll ? formatDate(poll.createdAt) : "—", icon: Clock },
-        ].map((s) => (
-          <Card key={s.label} className="p-4">
-            <p className="text-xs text-muted-foreground mb-1">{s.label}</p>
-            <p className="text-xl font-semibold">{s.value}</p>
-          </Card>
-        ))}
-      </div>
-
-      {/* Results */}
-      {results.length === 0 ? (
-        <Card className="p-12 text-center glass-card">
-          <BarChart3 className="h-10 w-10 mx-auto text-muted-foreground/30 mb-3" />
-          <p className="font-medium">No responses yet</p>
-          <p className="text-sm text-muted-foreground mt-1">
-            Share your poll to start collecting responses
-          </p>
-          <Button variant="outline" className="mt-4" onClick={handleCopyLink}>
-            <Link2 className="h-4 w-4" /> Copy poll link
-          </Button>
-        </Card>
-      ) : (
-        <div className="space-y-6">
-          {results
-            .sort((a, b) => a.order - b.order)
-            .map((q, qi) => {
-              // Prepare data for recharts
-              const chartData = q.options
-                .map((opt) => ({
-                  name: opt.text.length > 20 ? opt.text.substring(0, 20) + "..." : opt.text,
-                  fullText: opt.text,
-                  value: opt.votes,
-                  percentage: opt.percentage,
-                }))
-                .sort((a, b) => b.value - a.value);
-
-              return (
-                <Card
-                  key={q.questionId}
-                  className="animate-fade-in glass-card overflow-hidden"
-                  style={{ animationDelay: `${qi * 60}ms` }}
-                >
-                  <CardHeader className="pb-3 border-b bg-muted/20">
-                    <div className="flex items-start justify-between gap-4">
-                      <CardTitle className="text-lg font-medium leading-snug">
-                        {q.question}
-                      </CardTitle>
-                      <span className="text-sm text-primary bg-primary/10 px-2.5 py-1 rounded-full font-medium whitespace-nowrap">
-                        {q.totalAnswers} {q.totalAnswers === 1 ? "response" : "responses"}
-                      </span>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="p-6">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-                      {/* Left side: Pie Chart */}
-                      <div className="h-[250px] w-full relative">
-                        {q.totalAnswers > 0 ? (
-                          <ResponsiveContainer width="100%" height="100%">
-                            <PieChart>
-                              <Pie
-                                data={chartData}
-                                cx="50%"
-                                cy="50%"
-                                innerRadius={60}
-                                outerRadius={90}
-                                paddingAngle={2}
-                                dataKey="value"
-                                stroke="none"
-                              >
-                                {chartData.map((entry, index) => (
-                                  <Cell
-                                    key={`cell-${index}`}
-                                    fill={COLORS[index % COLORS.length]}
-                                  />
-                                ))}
-                              </Pie>
-                              <Tooltip
-                                formatter={(value: number, name: string, props: any) => [
-                                  `${value} votes (${props.payload.percentage}%)`,
-                                  props.payload.fullText,
-                                ]}
-                                contentStyle={{
-                                  borderRadius: "8px",
-                                  border: "none",
-                                  boxShadow: "0 4px 20px rgba(0,0,0,0.1)",
-                                }}
-                              />
-                            </PieChart>
-                          </ResponsiveContainer>
-                        ) : (
-                          <div className="absolute inset-0 flex items-center justify-center text-muted-foreground text-sm">
-                            Waiting for votes...
-                          </div>
-                        )}
-                        {/* Center text */}
-                        <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                          <span className="text-2xl font-bold">{q.totalAnswers}</span>
-                          <span className="text-xs text-muted-foreground">Total</span>
-                        </div>
-                      </div>
-
-                      {/* Right side: List and Bars */}
-                      <div className="space-y-4">
-                        {q.options
-                          .sort((a, b) => b.votes - a.votes)
-                          .map((opt, index) => (
-                            <div key={opt.optionId} className="space-y-2">
-                              <div className="flex items-center justify-between text-sm">
-                                <div className="flex items-center gap-2">
-                                  <div
-                                    className="w-3 h-3 rounded-full shrink-0"
-                                    style={{ backgroundColor: COLORS[index % COLORS.length] }}
-                                  />
-                                  <span
-                                    className="font-medium truncate max-w-[200px]"
-                                    title={opt.text}
-                                  >
-                                    {opt.text}
-                                  </span>
-                                </div>
-                                <span className="text-muted-foreground font-mono font-medium">
-                                  {opt.votes}{" "}
-                                  <span className="text-xs opacity-70">({opt.percentage}%)</span>
-                                </span>
-                              </div>
-                              <div className="h-2 w-full bg-secondary rounded-full overflow-hidden">
-                                <div
-                                  className="h-full rounded-full transition-all duration-1000 ease-out"
-                                  style={{
-                                    width: `${opt.percentage}%`,
-                                    backgroundColor: COLORS[index % COLORS.length],
-                                  }}
-                                />
-                              </div>
-                            </div>
-                          ))}
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              );
-            })}
-        </div>
-      )}
-
-      {/* Poll info footer */}
-      <Card className="mt-6 p-4 w-fit">
-        <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
-          <span className="flex items-center gap-1.5">
-            {poll?.requireAuth ? (
-              <Lock className="h-3.5 w-3.5" />
-            ) : (
-              <Users className="h-3.5 w-3.5" />
+            <h1 className="text-2xl font-semibold tracking-tight">{poll.title}</h1>
+            {poll.description && (
+              <p className="max-w-2xl text-sm text-muted-foreground">{poll.description}</p>
             )}
-            {poll?.requireAuth ? "Login required" : "Open to all"}
-          </span>
-          {poll?.expiresAt && (
-            <span className="flex items-center gap-1.5">
-              <Clock className="h-3.5 w-3.5" />
-              Expires {formatDate(poll.expiresAt)}
-            </span>
-          )}
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            <Button variant="outline" onClick={exportCsv} disabled={!hasResponses}>
+              <Download /> Export
+            </Button>
+            {poll.status === "draft" && (
+              <Button onClick={() => mutations.publish(target)}>
+                <Rocket /> Publish
+              </Button>
+            )}
+            {poll.status === "live" && (
+              <Button variant="outline" onClick={() => mutations.close(target)}>
+                <Lock /> Close poll
+              </Button>
+            )}
+            {poll.status === "closed" && (
+              <Button variant="outline" onClick={() => mutations.reopen(target)}>
+                <Unlock /> Reopen
+              </Button>
+            )}
+            <PollActionsMenu
+              poll={target}
+              showAnalytics={false}
+              onChange={(patch) => setPoll((p) => (p ? { ...p, ...patch } : p))}
+              onDeleted={() => navigate("/dashboard", { replace: true })}
+            />
+          </div>
         </div>
+      </div>
+
+      {/* KPIs */}
+      <Card className="grid grid-cols-2 gap-px overflow-hidden bg-border lg:grid-cols-4 [&>*]:bg-card">
+        <Stat
+          label="Responses"
+          value={formatNumber(summary.totalResponses)}
+          sub={pluralize(poll.questions.length, "question")}
+        />
+        <Stat
+          label="Last hour"
+          value={formatNumber(summary.responsesLastHour)}
+          sub={poll.status === "live" ? "Updating in real time" : "Poll not accepting votes"}
+        />
+        <Stat
+          label="Completion"
+          value={summary.completionRate === null ? "—" : `${summary.completionRate}%`}
+          sub="Questions answered per response"
+        />
+        <Stat
+          label="Last response"
+          value={summary.lastResponseAt ? timeAgo(summary.lastResponseAt) : "—"}
+          sub={
+            summary.firstResponseAt
+              ? `First ${timeAgo(summary.firstResponseAt)}`
+              : "Waiting for the first vote"
+          }
+        />
       </Card>
+
+      <div className="mt-4 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <div className="space-y-4">
+          {/* Timeline */}
+          <Card className="pb-3">
+            <CardHeader
+              title="Responses over time"
+              description={range === "hour" ? "Hourly, last 24 hours" : "Daily, last 14 days"}
+              action={
+                <Segmented<Range>
+                  size="xs"
+                  value={range}
+                  onChange={setRange}
+                  options={[
+                    { value: "hour", label: "24h" },
+                    { value: "day", label: "14d" },
+                  ]}
+                />
+              }
+            />
+            <div className="px-3 pt-4">
+              {timeline ? (
+                <TimelineChart points={timeline} granularity={range} height={200} />
+              ) : (
+                <Skeleton className="mx-2 h-[200px]" />
+              )}
+            </div>
+          </Card>
+
+          {/* Results */}
+          {summary.results.map((q, qi) => {
+            const leader = q.options.find((o) => o.isLeading);
+            return (
+              <Card key={q.questionId} className="p-5">
+                <div className="mb-4 flex items-start justify-between gap-4">
+                  <div className="min-w-0">
+                    <p className="font-mono text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                      Question {qi + 1}
+                      {!q.isRequired && (
+                        <span className="ml-2 normal-case tracking-normal">· Optional</span>
+                      )}
+                    </p>
+                    <h3 className="mt-1.5 text-[15px] font-medium leading-snug">{q.question}</h3>
+                  </div>
+                  <span className="tabular shrink-0 text-sm text-muted-foreground">
+                    {pluralize(q.totalAnswers, "answer")}
+                  </span>
+                </div>
+                <ResultBars question={q} />
+                {leader && q.totalAnswers > 0 && (
+                  <p className="mt-3 text-xs text-muted-foreground">
+                    Leading: <span className="font-medium text-foreground">{leader.text}</span> with{" "}
+                    {leader.percentage}% of answers
+                  </p>
+                )}
+              </Card>
+            );
+          })}
+        </div>
+
+        {/* Sidebar */}
+        <aside className="space-y-4">
+          <Card className="p-5">
+            <h3 className="text-sm font-medium">Share</h3>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {poll.status === "draft"
+                ? "Publish the poll to start collecting responses."
+                : poll.status === "live"
+                  ? "Anyone with this link can respond."
+                  : "Voting is closed. The link shows final results."}
+            </p>
+            <div className="mt-4 flex items-center gap-1 rounded-lg border border-border bg-muted/50 p-1 pl-3">
+              <span className="min-w-0 flex-1 truncate font-mono text-xs text-muted-foreground">
+                {pollUrl(poll.id).replace(/^https?:\/\//, "")}
+              </span>
+              <Button
+                size="xs"
+                variant={copied ? "secondary" : "primary"}
+                onClick={copy}
+                aria-label="Copy link"
+              >
+                {copied ? <Check /> : <Copy />}
+                {copied ? "Copied" : "Copy"}
+              </Button>
+            </div>
+            <Button asChild variant="ghost" size="sm" className="mt-2 -ml-2 w-fit">
+              <a href={`/poll/${poll.id}`} target="_blank" rel="noopener">
+                <ExternalLink /> Open voting page
+              </a>
+            </Button>
+          </Card>
+
+          <Card className="p-5">
+            <h3 className="text-sm font-medium">Details</h3>
+            <dl className="mt-4 space-y-3 text-sm">
+              <Detail
+                icon={<UserRound />}
+                label="Responses"
+                value={poll.isAnonymous ? "Anonymous" : "Linked to accounts"}
+              />
+              <Detail
+                icon={poll.requireAuth ? <Lock /> : <Globe />}
+                label="Who can vote"
+                value={poll.requireAuth ? "Signed-in users" : "Anyone with link"}
+              />
+              <Detail
+                icon={<Clock />}
+                label="Closes"
+                value={poll.expiresAt ? formatDateTime(poll.expiresAt) : "Manually"}
+              />
+              <Detail
+                icon={<CalendarDays />}
+                label="Created"
+                value={formatDateTime(poll.createdAt)}
+              />
+              {poll.status === "live" && (
+                <Detail
+                  icon={<Users />}
+                  label="Watching now"
+                  value={connected ? String(viewers) : "—"}
+                />
+              )}
+            </dl>
+          </Card>
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+function Detail({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <dt className="flex items-center gap-2 text-muted-foreground [&_svg]:size-3.5">
+        {icon}
+        {label}
+      </dt>
+      <dd className="truncate text-right font-medium">{value}</dd>
+    </div>
+  );
+}
+
+function AnalyticsSkeleton() {
+  return (
+    <div className="space-y-6">
+      <div className="space-y-3">
+        <Skeleton className="h-4 w-20" />
+        <Skeleton className="h-5 w-24 rounded-full" />
+        <Skeleton className="h-8 w-80" />
+      </div>
+      <Skeleton className="h-[108px] rounded-xl" />
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <div className="space-y-4">
+          <Skeleton className="h-[280px] rounded-xl" />
+          <Skeleton className="h-[220px] rounded-xl" />
+        </div>
+        <Skeleton className="h-[200px] rounded-xl" />
+      </div>
     </div>
   );
 }

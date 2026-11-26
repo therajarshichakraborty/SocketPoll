@@ -1,6 +1,11 @@
 import { Request, Response } from "express";
 import { asyncHandler } from "../../common/utils/async-handler";
-import { createPollValidator, updatePollValidator, pollQueryValidator } from "./poll.validator";
+import {
+  anonymousIdQuery,
+  createPollValidator,
+  pollQueryValidator,
+  updatePollValidator,
+} from "./poll.validator";
 import {
   closePollService,
   createPollService,
@@ -12,69 +17,56 @@ import {
   updatePollService,
 } from "./poll.service";
 
-export const createPollController = asyncHandler(
-  async (req: Request, res: Response) => {
+const pollId = (req: Request) => req.params.pollId as string;
 
-    console.log("RAW BODY:");
-    console.log(JSON.stringify(req.body, null, 2));
+// POST /api/polls
+export const createPollController = asyncHandler(async (req: Request, res: Response) => {
+  const data = createPollValidator.parse(req.body);
+  const poll = await createPollService(req.user!.id, data);
+  return res.status(201).json({ success: true, data: poll });
+});
 
-    const result = createPollValidator.safeParse(req.body);
-
-    if (!result.success) {
-      console.log("ZOD ERROR:");
-      console.log(result.error.flatten());
-
-      return res.status(400).json({
-        success: false,
-        errors: result.error.flatten(),
-      });
-    }
-
-    const poll = await createPollService(
-      req.user!.id,
-      result.data
-    );
-
-    return res.status(201).json({
-      success: true,
-      data: poll,
-    });
-  }
-);
-
+// GET /api/polls/me
 export const getMyPollsController = asyncHandler(async (req: Request, res: Response) => {
   const query = pollQueryValidator.parse(req.query);
-  const result = await getMyPollsService(req.user!.id, query);
-  return res.json({ success: true, ...result });
+  const data = await getMyPollsService(req.user!.id, query);
+  return res.json({ success: true, data });
 });
 
+// GET /api/polls/:pollId
 export const getPollController = asyncHandler(async (req: Request, res: Response) => {
-  const poll = await getPollService(req.params.pollId as string, req.user?.id, req.query.anonymousId as string);
+  const { anonymousId } = anonymousIdQuery.parse(req.query);
+  const poll = await getPollService(pollId(req), req.user?.id, anonymousId);
   return res.json({ success: true, data: poll });
 });
 
+// PATCH /api/polls/:pollId
 export const updatePollController = asyncHandler(async (req: Request, res: Response) => {
   const data = updatePollValidator.parse(req.body);
-  const poll = await updatePollService(req.params.pollId as string, req.user!.id, data);
+  const poll = await updatePollService(pollId(req), req.user!.id, data);
   return res.json({ success: true, data: poll });
 });
 
+// PATCH /api/polls/:pollId/publish
 export const publishPollController = asyncHandler(async (req: Request, res: Response) => {
-  const poll = await publishPollService(req.params.pollId as string, req.user!.id);
+  const poll = await publishPollService(pollId(req), req.user!.id);
   return res.json({ success: true, data: poll });
 });
 
+// PATCH /api/polls/:pollId/close
 export const closePollController = asyncHandler(async (req: Request, res: Response) => {
-  const poll = await closePollService(req.params.pollId as string, req.user!.id);
+  const poll = await closePollService(pollId(req), req.user!.id);
   return res.json({ success: true, data: poll });
 });
 
+// PATCH /api/polls/:pollId/reopen
 export const reopenPollController = asyncHandler(async (req: Request, res: Response) => {
-  const poll = await reopenPollService(req.params.pollId as string, req.user!.id);
+  const poll = await reopenPollService(pollId(req), req.user!.id);
   return res.json({ success: true, data: poll });
 });
 
+// DELETE /api/polls/:pollId
 export const deletePollController = asyncHandler(async (req: Request, res: Response) => {
-  await deletePollService(req.params.pollId as string, req.user!.id);
-  return res.json({ success: true, message: "Poll deleted" });
+  await deletePollService(pollId(req), req.user!.id);
+  return res.status(204).send();
 });
