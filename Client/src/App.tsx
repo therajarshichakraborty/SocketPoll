@@ -24,7 +24,6 @@ function ScrollToTop() {
   }, [pathname]);
   return null;
 }
-
 export default function App() {
   const bootstrap = useAuthStore((s) => s.bootstrap);
   useEffect(() => {
@@ -45,30 +44,25 @@ export default function App() {
                 <GuestRoute>
                   <LoginPage />
                 </GuestRoute>
-              }
-            />
+              }/>
             <Route
               path="/register"
               element={
                 <GuestRoute>
                   <RegisterPage />
                 </GuestRoute>
-              }
-            />
+              }/>
             <Route path="/poll/:pollId" element={<VotePage />} />
-
             <Route
               element={
                 <ProtectedRoute>
                   <AppShell />
                 </ProtectedRoute>
-              }
-            >
+              }>
               <Route path="/dashboard" element={<DashboardPage />} />
               <Route path="/polls/create" element={<CreatePollPage />} />
               <Route path="/polls/:pollId/analytics" element={<AnalyticsPage />} />
             </Route>
-
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Suspense>

@@ -49,7 +49,7 @@ function FloatingChip({
 }) {
   return (
     <div
-      className={`pointer-events-none absolute z-10 hidden animate-fade-up lg:block ${className ?? ""}`}
+      className={`pointer-events-none absolute z-10 hidden animate-fade-up xl:block ${className ?? ""}`}
       style={{ animationDelay: `${600 + delay}ms` }}
     >
       <div
@@ -65,7 +65,13 @@ function FloatingChip({
 export function Hero() {
   return (
     <section className="relative overflow-hidden">
-      <div className="pointer-events-none absolute left-1/2 top-[-260px] h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-brand/[0.07] blur-3xl" />
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(ellipse 55% 45% at 50% 32%, hsl(var(--brand) / 0.07), transparent 70%)",
+        }}
+      />
 
       <div className="relative mx-auto max-w-6xl px-5 pb-24 pt-14 sm:pt-20">
         <div className="mx-auto max-w-3xl text-center">
@@ -84,7 +90,10 @@ export function Hero() {
             <span className="relative inline-flex items-center gap-1 rounded-full bg-brand-soft px-2 py-0.5 text-brand">
               <Zap className="size-3" /> Realtime
             </span>
-            <span className="relative">Results stream to every screen as votes land</span>
+            <span className="relative sm:hidden">Live results, zero refresh</span>
+            <span className="relative hidden sm:inline">
+              Results stream to every screen as votes land
+            </span>
             <ArrowRight className="relative size-3 text-muted-foreground transition-transform duration-300 ease-out-expo group-hover:translate-x-0.5" />
           </Link>
 
@@ -133,7 +142,7 @@ export function Hero() {
         </div>
 
         <div className="relative mx-auto mt-16 max-w-3xl animate-fade-up [animation-delay:400ms]">
-              <FloatingChip className="-left-40 top-10">
+              <FloatingChip className="-left-60 top-28">
                 <span className="flex size-7 items-center justify-center rounded-lg bg-success-soft text-success">
                   <CheckCircle2 className="size-4" />
                 </span>
@@ -144,7 +153,7 @@ export function Hero() {
                   </span>
                 </span>
               </FloatingChip>
-              <FloatingChip className="-right-36 top-36" delay={1200}>
+              <FloatingChip className="-right-60 top-56" delay={1200}>
                 <span className="flex -space-x-1.5">
                   {["A", "M", "K"].map((l, i) => (
                     <span
@@ -161,7 +170,7 @@ export function Hero() {
                   <span className="text-muted-foreground">See who is watching</span>
                 </span>
               </FloatingChip>
-              <FloatingChip className="-left-32 bottom-16" delay={2400}>
+              <FloatingChip className="-left-56 bottom-20" delay={2400}>
                 <span className="flex size-7 items-center justify-center rounded-lg bg-warning-soft text-warning">
                   <Clock3 className="size-4" />
                 </span>

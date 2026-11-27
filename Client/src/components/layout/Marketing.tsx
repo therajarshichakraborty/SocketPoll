@@ -365,7 +365,7 @@ export function MarketingHeader() {
     <>
       <Announcement />
       <header className="relative z-40 bg-background">
-        <div className="mx-auto grid h-[72px] max-w-6xl grid-cols-[1fr_auto_1fr] items-center gap-4 px-5">
+        <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between gap-4 px-5 md:grid md:grid-cols-[1fr_auto_1fr]">
           <div className="flex items-center">
             <Logo />
           </div>
