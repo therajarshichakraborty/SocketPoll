@@ -22,7 +22,6 @@ const useToastStore = create<ToastStore>((set) => ({
   toasts: [],
   add: (t) => {
     const id = ++seq;
-    // Keep the stack short — newest wins.
     set((s) => ({ toasts: [...s.toasts.slice(-2), { ...t, id }] }));
     setTimeout(() => set((s) => ({ toasts: s.toasts.filter((x) => x.id !== id) })), 4000);
   },

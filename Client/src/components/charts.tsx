@@ -11,7 +11,6 @@ import {
 import { formatNumber } from "../lib/utils";
 import type { TimelinePoint } from "../lib/types";
 
-// Kept separate from ./poll so recharts only loads on pages that draw charts.
 
 function ChartTooltip({ active, payload, granularity }: any) {
   if (!active || !payload?.length) return null;

@@ -7,7 +7,6 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
-        // Stable vendor chunks cache across deploys; charts only load where used.
         manualChunks: {
           react: ["react", "react-dom", "react-router-dom"],
           radix: [

@@ -3,7 +3,6 @@ import { Check } from "lucide-react";
 import { cn, formatNumber } from "../lib/utils";
 import type { PollStatus, QuestionResult } from "../lib/types";
 
-// ── Status ────────────────────────────────────────────────────────────────────
 const STATUS: Record<PollStatus, { label: string; dot: string; text: string }> = {
   live: { label: "Live", dot: "bg-success", text: "text-success" },
   draft: { label: "Draft", dot: "bg-muted-foreground/50", text: "text-muted-foreground" },
@@ -37,7 +36,6 @@ export function StatusBadge({ status, className }: { status: PollStatus; classNa
   );
 }
 
-/** Realtime connection pill: "Live · 3 watching". */
 export function LiveIndicator({
   connected,
   viewers,
@@ -74,7 +72,6 @@ export function LiveIndicator({
   );
 }
 
-// ── Stat tile ─────────────────────────────────────────────────────────────────
 export function Stat({
   label,
   value,
@@ -102,7 +99,6 @@ export function Stat({
   );
 }
 
-/** Period-over-period delta: "+24% vs prev 14d". */
 export function Delta({
   current,
   previous,
@@ -131,7 +127,6 @@ export function Delta({
   );
 }
 
-/** Minimal inline trend line for stat tiles. */
 export function Sparkline({ values, className }: { values: number[]; className?: string }) {
   if (values.length < 2) return null;
   const maxV = Math.max(1, ...values);
@@ -157,11 +152,6 @@ export function Sparkline({ values, className }: { values: number[]; className?:
   );
 }
 
-// ── Results ───────────────────────────────────────────────────────────────────
-/**
- * Horizontal result bars. Leader is drawn in the brand colour; everything else stays
- * neutral so the eye lands on the answer that's winning.
- */
 export function ResultBars({
   question,
   highlightOptionId,

@@ -125,7 +125,6 @@ export default function DashboardPage() {
         }
       />
 
-      {/* KPIs */}
       <Card className="grid grid-cols-2 gap-px overflow-hidden bg-border lg:grid-cols-4 [&>*]:bg-card">
         {!t ? (
           [0, 1, 2, 3].map((i) => (
@@ -173,7 +172,6 @@ export default function DashboardPage() {
         )}
       </Card>
 
-      {/* Activity + top polls */}
       {!isEmptyAccount && (
         <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
           <Card className="pb-3">
@@ -247,7 +245,6 @@ export default function DashboardPage() {
         </div>
       )}
 
-      {/* Poll table */}
       <div className="mt-10">
         <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <h2 className="text-base font-semibold">Polls</h2>

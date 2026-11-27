@@ -7,7 +7,6 @@ import { Toaster } from "./components/ui/toast";
 import { ConfirmDialog, TooltipProvider } from "./components/ui/overlay";
 import { useAuthStore } from "./store/auth.store";
 
-// Route-level code splitting: marketing visitors never download the charting bundle.
 const LandingPage = lazy(() => import("./pages/home/LandingPage"));
 const PricingPage = lazy(() => import("./pages/public/PricingPage"));
 const LoginPage = lazy(() => import("./pages/auth/LoginPage"));

@@ -4,10 +4,6 @@
 @tailwind components;
 @tailwind utilities;
 
-/*
- * Design tokens — warm graphite neutrals + a single "ember" accent.
- * Ink (primary) carries actions; ember is reserved for brand, live state and data highlights.
- */
 @layer base {
   :root {
     --background: 48 12% 98%;
@@ -97,14 +93,12 @@
     outline: none;
   }
 
-  /* Native date picker icon follows the theme */
   .dark input[type="datetime-local"]::-webkit-calendar-picker-indicator {
     filter: invert(0.8);
   }
 }
 
 @layer components {
-  /* Hairline dotted canvas used behind hero / auth panels */
   .bg-dots {
     background-image: radial-gradient(hsl(var(--foreground) / 0.09) 1px, transparent 1px);
     background-size: 18px 18px;

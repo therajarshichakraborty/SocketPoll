@@ -9,7 +9,6 @@ import { errorMessage } from "../../lib/api";
 import { useDocumentTitle } from "../../lib/hooks";
 import { AuthLayout } from "./AuthLayout";
 
-/** Only allow same-app relative redirects (no open-redirect via ?next=https://evil). */
 export function safeNext(raw: string | null) {
   return raw && raw.startsWith("/") && !raw.startsWith("//") ? raw : "/dashboard";
 }

@@ -1,4 +1,3 @@
-/** @type {import('tailwindcss').Config} */
 const hsl = (v) => `hsl(var(--${v}) / <alpha-value>)`;
 
 export default {

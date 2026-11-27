@@ -26,7 +26,6 @@ http.interceptors.request.use((config) => {
   return config;
 });
 
-/** Listeners notified when the server rejects our session (expired / revoked token). */
 const unauthorizedListeners = new Set<() => void>();
 export const onUnauthorized = (fn: () => void) => {
   unauthorizedListeners.add(fn);
@@ -44,7 +43,6 @@ http.interceptors.response.use(
   },
 );
 
-/** Human-readable message from any API error. */
 export function errorMessage(err: unknown, fallback = "Something went wrong"): string {
   if (axios.isAxiosError(err)) {
     if (!err.response) return "Can't reach the server. Check your connection.";
@@ -76,7 +74,6 @@ export interface CreatePollInput {
   }[];
 }
 
-/** Typed API surface — every endpoint the client talks to lives here. */
 export const api = {
   auth: {
     login: (email: string, password: string) =>

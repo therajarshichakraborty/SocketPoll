@@ -179,12 +179,10 @@ export function AppShell() {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Desktop sidebar */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 border-r border-border bg-muted/40 lg:block dark:bg-background">
         <Sidebar />
       </aside>
 
-      {/* Mobile top bar + drawer */}
       <div className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border bg-background/85 px-4 backdrop-blur lg:hidden">
         <Logo to="/dashboard" />
         <Button
@@ -226,7 +224,6 @@ export function AppShell() {
   );
 }
 
-/** Consistent page header used by every app screen. */
 export function PageHeader({
   title,
   description,

@@ -7,7 +7,6 @@ import { cn } from "../../lib/utils";
 const fieldBase =
   "w-full rounded-lg border border-input bg-card text-foreground shadow-xs transition-[border-color,box-shadow] duration-150 placeholder:text-muted-foreground/70 hover:border-border-strong focus-visible:outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/15 disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-destructive aria-[invalid=true]:ring-destructive/15";
 
-// ── Input ─────────────────────────────────────────────────────────────────────
 export const Input = React.forwardRef<
   HTMLInputElement,
   React.InputHTMLAttributes<HTMLInputElement>
@@ -21,7 +20,6 @@ export const Input = React.forwardRef<
 ));
 Input.displayName = "Input";
 
-// ── Textarea ──────────────────────────────────────────────────────────────────
 export const Textarea = React.forwardRef<
   HTMLTextAreaElement,
   React.TextareaHTMLAttributes<HTMLTextAreaElement>
@@ -34,7 +32,6 @@ export const Textarea = React.forwardRef<
 ));
 Textarea.displayName = "Textarea";
 
-// ── Label ─────────────────────────────────────────────────────────────────────
 export const Label = React.forwardRef<
   React.ElementRef<typeof LabelPrimitive.Root>,
   React.ComponentPropsWithoutRef<typeof LabelPrimitive.Root>
@@ -85,7 +82,6 @@ export function Field({
   );
 }
 
-// ── Card ──────────────────────────────────────────────────────────────────────
 export const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
     <div ref={ref} className={cn("rounded-xl bg-card shadow-card", className)} {...props} />
@@ -115,7 +111,6 @@ export function CardHeader({
   );
 }
 
-// ── Badge ─────────────────────────────────────────────────────────────────────
 const badgeVariants = cva(
   "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2 py-0.5 text-xs font-medium",
   {
@@ -139,7 +134,6 @@ export function Badge({ className, variant, ...props }: BadgeProps) {
   return <span className={cn(badgeVariants({ variant }), className)} {...props} />;
 }
 
-// ── Separator ─────────────────────────────────────────────────────────────────
 export function Separator({ className, vertical }: { className?: string; vertical?: boolean }) {
   return (
     <div
@@ -149,12 +143,10 @@ export function Separator({ className, vertical }: { className?: string; vertica
   );
 }
 
-// ── Skeleton ──────────────────────────────────────────────────────────────────
 export function Skeleton({ className }: { className?: string }) {
   return <div className={cn("skeleton", className)} aria-hidden />;
 }
 
-// ── Kbd ───────────────────────────────────────────────────────────────────────
 export function Kbd({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
     <kbd
@@ -168,7 +160,6 @@ export function Kbd({ children, className }: { children: React.ReactNode; classN
   );
 }
 
-// ── Switch ────────────────────────────────────────────────────────────────────
 export const Switch = React.forwardRef<
   React.ElementRef<typeof SwitchPrimitive.Root>,
   React.ComponentPropsWithoutRef<typeof SwitchPrimitive.Root>
@@ -189,7 +180,6 @@ export const Switch = React.forwardRef<
 ));
 Switch.displayName = "Switch";
 
-// ── Segmented control ─────────────────────────────────────────────────────────
 export function Segmented<T extends string>({
   value,
   onChange,
@@ -246,7 +236,6 @@ export function Segmented<T extends string>({
   );
 }
 
-// ── Avatar ────────────────────────────────────────────────────────────────────
 export function Avatar({ label, className }: { label: string; className?: string }) {
   return (
     <span
@@ -260,7 +249,6 @@ export function Avatar({ label, className }: { label: string; className?: string
   );
 }
 
-// ── Empty state ───────────────────────────────────────────────────────────────
 export function EmptyState({
   icon,
   title,

@@ -5,7 +5,6 @@ const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || API_URL;
 
 let socket: Socket | null = null;
 
-/** Lazily-created singleton. The auth token is read on every (re)connect, not captured once. */
 export function getSocket(): Socket {
   if (!socket) {
     socket = io(SOCKET_URL, {
@@ -20,7 +19,6 @@ export function getSocket(): Socket {
   return socket;
 }
 
-/** Force a fresh handshake (e.g. after sign-in/out so the server sees the new identity). */
 export function resetSocket() {
   if (!socket) return;
   socket.disconnect();

@@ -8,10 +8,6 @@ interface PollRoomHandlers {
   onDeleted?: () => void;
 }
 
-/**
- * Subscribes to a poll's realtime room. Re-joins automatically after reconnects and
- * exposes connection state + live viewer count.
- */
 export function usePollRoom(
   pollId: string | undefined,
   handlers: PollRoomHandlers,
@@ -78,7 +74,6 @@ export function useDocumentTitle(title?: string) {
   }, [title]);
 }
 
-/** Re-render on an interval so relative timestamps ("2m ago") stay fresh. */
 export function useNow(intervalMs = 30_000) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -97,7 +92,6 @@ export function useDebounced<T>(value: T, ms = 250) {
   return v;
 }
 
-/** Global keyboard shortcut, ignored while typing in inputs. */
 export function useHotkey(
   key: string,
   fn: (e: KeyboardEvent) => void,

@@ -10,7 +10,6 @@ export function FullPageLoader() {
   );
 }
 
-/** Gate for signed-in routes; remembers where you were headed. */
 export function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const status = useAuthStore((s) => s.status);
   const location = useLocation();
@@ -23,7 +22,6 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
-/** Login/register: bounce signed-in users straight to the app. */
 export function GuestRoute({ children }: { children: React.ReactNode }) {
   const status = useAuthStore((s) => s.status);
   const [params] = useSearchParams();

@@ -31,7 +31,6 @@ export default function VotePage() {
 
   useDocumentTitle(poll?.title ?? "Poll");
 
-  // Wait for auth to settle so the server sees the right voter identity.
   useEffect(() => {
     if (authStatus === "idle" || authStatus === "loading") return;
     api.polls
@@ -43,7 +42,6 @@ export default function VotePage() {
           try {
             setMyAnswers(JSON.parse(localStorage.getItem(answersKey(pollId)) ?? "{}"));
           } catch {
-            /* ignore corrupt storage */
           }
         }
       })
@@ -124,7 +122,6 @@ export default function VotePage() {
         await navigator.share({ title: poll?.title, url });
         return;
       } catch {
-        /* user cancelled — fall through to copy */
       }
     }
     (await copyToClipboard(url)) ? toast.success("Link copied") : toast.error("Couldn't copy link");
@@ -169,7 +166,6 @@ export default function VotePage() {
           </div>
         ) : (
           <div className="animate-fade-up">
-            {/* Poll header */}
             <div className="mb-8">
               <div className="mb-3 flex flex-wrap items-center gap-2">
                 <StatusBadge status={poll.status} />
@@ -222,7 +218,6 @@ export default function VotePage() {
               </Card>
             ) : (
               <>
-                {/* Ballot */}
                 <div className="space-y-4">
                   {poll.questions.map((q, qi) => {
                     const invalid = attempted && q.isRequired && !answers[q.id];
@@ -315,7 +310,6 @@ export default function VotePage() {
                   })}
                 </div>
 
-                {/* Submit bar */}
                 <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-background/85 backdrop-blur-md sm:static sm:mt-6 sm:border-0 sm:bg-transparent sm:backdrop-blur-none">
                   <div className="mx-auto flex max-w-2xl items-center justify-between gap-4 px-5 py-3 sm:px-0 sm:py-0">
                     <div className="min-w-0 flex-1">

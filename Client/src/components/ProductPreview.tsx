@@ -19,7 +19,6 @@ function pct(votes: number[]) {
   return fl;
 }
 
-/** Self-running demo of a live poll — votes trickle in so the product explains itself. */
 export function ProductPreview({ className, compact }: { className?: string; compact?: boolean }) {
   const [votes, setVotes] = useState([31, 24, 58, 17]);
   const [spark, setSpark] = useState([3, 5, 4, 7, 6, 9, 8, 12, 10, 14, 13, 17]);
@@ -61,7 +60,6 @@ export function ProductPreview({ className, compact }: { className?: string; com
 
   return (
     <div className={cn("overflow-hidden rounded-xl bg-card shadow-elevated", className)}>
-      {/* Window chrome */}
       <div className="flex items-center justify-between border-b border-border px-4 py-2.5">
         <div className="flex items-center gap-1.5">
           <span className="size-2.5 rounded-full bg-border-strong" />

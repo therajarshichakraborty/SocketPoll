@@ -16,7 +16,6 @@ const initial = (): Theme => {
 
 function apply(theme: Theme) {
   const root = document.documentElement;
-  // Suppress transitions during the swap so every surface flips in the same frame.
   root.classList.add("[&_*]:!transition-none");
   root.classList.toggle("dark", theme === "dark");
   localStorage.setItem("theme", theme);

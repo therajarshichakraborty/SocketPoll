@@ -5,7 +5,6 @@ import { useThemeStore } from "../store/theme.store";
 import { Button } from "./ui/button";
 import { Tooltip } from "./ui/overlay";
 
-/** Three ascending bars — the last one lit, like a result coming in. */
 export function LogoMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" className={cn("size-7", className)} aria-hidden>

@@ -58,7 +58,6 @@ const EXPIRY_MS: Record<Exclude<Expiry, "none" | "custom">, number> = {
 };
 const letter = (i: number) => String.fromCharCode(65 + i);
 
-/** Local "YYYY-MM-DDTHH:mm" for <input type="datetime-local"> */
 const toLocalInput = (d: Date) =>
   new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
 
@@ -86,7 +85,6 @@ export default function CreatePollPage() {
     focusNext.current = null;
   });
 
-  // ── Mutators ────────────────────────────────────────────────────────────────
   const patchQ = (qid: string, patch: Partial<QuestionDraft>) =>
     setQuestions((qs) => qs.map((q) => (q.id === qid ? { ...q, ...patch } : q)));
 
@@ -146,7 +144,6 @@ export default function CreatePollPage() {
     patchQ(qid, { options: q.options.map((o) => (o.id === oid ? { ...o, text } : o)) });
   };
 
-  // ── Validation ──────────────────────────────────────────────────────────────
   const expiresAt = useMemo(() => {
     if (expiry === "none") return undefined;
     if (expiry === "custom") return customExpiry ? new Date(customExpiry) : undefined;
@@ -177,7 +174,6 @@ export default function CreatePollPage() {
   const errorFor = (id: string) =>
     showErrors ? issues.find((i) => i.id === id)?.message : undefined;
 
-  // ── Submit ──────────────────────────────────────────────────────────────────
   const submit = async (publish: boolean) => {
     if (submitting) return;
     if (issues.length) {
@@ -192,7 +188,6 @@ export default function CreatePollPage() {
         description: description.trim() || undefined,
         isAnonymous,
         requireAuth,
-        // Presets are relative to the moment of submission, not when they were picked.
         expiresAt:
           expiry === "none"
             ? undefined
@@ -270,7 +265,6 @@ export default function CreatePollPage() {
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-4">
-          {/* Details */}
           <Card className="space-y-5 p-5">
             <Field
               label="Title"
@@ -308,7 +302,6 @@ export default function CreatePollPage() {
             </Field>
           </Card>
 
-          {/* Questions */}
           {questions.map((q, qi) => {
             const qErr = errorFor(`q-${q.id}`);
             return (
@@ -457,7 +450,6 @@ export default function CreatePollPage() {
             <Plus className="size-4" /> Add question
           </button>
 
-          {/* Settings */}
           <Card className="divide-y divide-border">
             <div className="px-5 py-4">
               <h3 className="text-sm font-medium">Settings</h3>
@@ -522,7 +514,6 @@ export default function CreatePollPage() {
           </Card>
         </div>
 
-        {/* Live preview */}
         <aside className="space-y-4 lg:sticky lg:top-8">
           <div className="flex items-center justify-between">
             <p className="inline-flex items-center gap-1.5 text-sm font-medium">

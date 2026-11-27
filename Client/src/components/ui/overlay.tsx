@@ -7,7 +7,6 @@ import { create } from "zustand";
 import { cn } from "../../lib/utils";
 import { Button } from "./button";
 
-// ── Dialog ────────────────────────────────────────────────────────────────────
 export const Dialog = DialogPrimitive.Root;
 export const DialogTrigger = DialogPrimitive.Trigger;
 
@@ -49,7 +48,6 @@ export function DialogContent({
   );
 }
 
-// ── Imperative confirm() replacement ─────────────────────────────────────────
 interface ConfirmOptions {
   title: string;
   description?: React.ReactNode;
@@ -62,7 +60,6 @@ interface ConfirmState extends ConfirmOptions {
 }
 const useConfirmStore = create<ConfirmState>(() => ({ open: false, title: "" }));
 
-/** `if (await confirm({...})) ...` — a styled, accessible replacement for window.confirm. */
 export function confirm(opts: ConfirmOptions): Promise<boolean> {
   return new Promise((resolve) => useConfirmStore.setState({ ...opts, open: true, resolve }));
 }
@@ -93,7 +90,6 @@ export function ConfirmDialog() {
   );
 }
 
-// ── Dropdown ──────────────────────────────────────────────────────────────────
 export const DropdownMenu = DropdownPrimitive.Root;
 export const DropdownTrigger = DropdownPrimitive.Trigger;
 
@@ -158,7 +154,6 @@ export const DropdownLabel = ({ children }: { children: React.ReactNode }) => (
   </DropdownPrimitive.Label>
 );
 
-// ── Tooltip ───────────────────────────────────────────────────────────────────
 export const TooltipProvider = TooltipPrimitive.Provider;
 
 export function Tooltip({

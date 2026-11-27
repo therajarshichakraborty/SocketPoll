@@ -29,7 +29,6 @@ export const formatNumber = (n: number) => numberFmt.format(n);
 export const formatCompact = (n: number) =>
   n < 10_000 ? numberFmt.format(n) : compactFmt.format(n);
 
-/** "3m ago", "in 2 days", "just now". */
 export function timeAgo(date: string | Date) {
   const diff = (new Date(date).getTime() - Date.now()) / 1000;
   const abs = Math.abs(diff);
@@ -64,7 +63,6 @@ export async function copyToClipboard(text: string) {
 
 export const pollUrl = (id: string) => `${window.location.origin}/poll/${id}`;
 
-/** Stable per-browser voter id for anonymous polls. */
 export function getAnonymousId() {
   const KEY = "socketpoll_voter_id";
   let id = localStorage.getItem(KEY) ?? localStorage.getItem("socketpoll_anonymous_id");
@@ -101,6 +99,5 @@ export const csvEscape = (v: string | number) => {
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 
-/** "⌘" on Apple platforms, "Ctrl" elsewhere — for shortcut hints. */
 export const modKey =
   typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl";

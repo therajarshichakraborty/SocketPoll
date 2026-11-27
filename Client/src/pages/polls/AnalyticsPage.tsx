@@ -80,7 +80,6 @@ export default function AnalyticsPage() {
   const { connected, viewers } = usePollRoom(pollId, {
     onVote: (e) => {
       if (!summary) return;
-      // Updaters stay pure (StrictMode runs them twice); the delta is computed once here.
       const delta = Math.max(0, e.totalVotes - summary.totalResponses);
       if (delta > 0) {
         setTimeline((t) =>
@@ -164,7 +163,6 @@ export default function AnalyticsPage() {
 
   return (
     <div className="animate-fade-up">
-      {/* Header */}
       <div className="mb-8 space-y-4">
         <Link
           to="/dashboard"
@@ -212,7 +210,6 @@ export default function AnalyticsPage() {
         </div>
       </div>
 
-      {/* KPIs */}
       <Card className="grid grid-cols-2 gap-px overflow-hidden bg-border lg:grid-cols-4 [&>*]:bg-card">
         <Stat
           label="Responses"
@@ -242,7 +239,6 @@ export default function AnalyticsPage() {
 
       <div className="mt-4 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="space-y-4">
-          {/* Timeline */}
           <Card className="pb-3">
             <CardHeader
               title="Responses over time"
@@ -268,7 +264,6 @@ export default function AnalyticsPage() {
             </div>
           </Card>
 
-          {/* Results */}
           {summary.results.map((q, qi) => {
             const leader = q.options.find((o) => o.isLeading);
             return (
@@ -299,7 +294,6 @@ export default function AnalyticsPage() {
           })}
         </div>
 
-        {/* Sidebar */}
         <aside className="space-y-4">
           <Card className="p-5">
             <h3 className="text-sm font-medium">Share</h3>

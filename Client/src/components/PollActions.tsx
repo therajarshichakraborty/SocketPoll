@@ -26,7 +26,6 @@ import type { Poll, PollListItem, PollStatus } from "../lib/types";
 
 type Target = Pick<PollListItem, "id" | "title" | "status" | "responseCount">;
 
-/** All lifecycle mutations for a poll, with confirmation + toasts, in one place. */
 export function usePollMutations(onChange: (patch: Partial<Poll> | null) => void) {
   const refreshIndex = usePollsIndex((s) => s.refresh);
 

@@ -2,10 +2,6 @@ import { create } from "zustand";
 import { api } from "../lib/api";
 import type { PollListItem } from "../lib/types";
 
-/**
- * Lightweight shared index of the user's most recent polls, used by the sidebar.
- * Pages call `refresh()` after mutations so navigation stays in sync.
- */
 interface PollsIndex {
   items: PollListItem[];
   loaded: boolean;

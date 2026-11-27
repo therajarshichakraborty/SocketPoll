@@ -12,7 +12,7 @@ export interface PollOption {
   id: string;
   text: string;
   order: number;
-  votes?: number; // only present for the owner
+  votes?: number;
 }
 
 export interface PollQuestion {

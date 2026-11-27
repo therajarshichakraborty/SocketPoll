@@ -19,7 +19,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
   status: localStorage.getItem(TOKEN_KEY) ? "idle" : "anonymous",
 
-  /** Resolve the session once on app start. */
   bootstrap: async () => {
     if (!localStorage.getItem(TOKEN_KEY)) return set({ status: "anonymous", user: null });
     if (get().status === "loading") return;
@@ -59,7 +58,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 }));
 
-// Server rejected our token mid-session → drop to signed-out state; routes redirect.
 onUnauthorized(() => {
   localStorage.removeItem(TOKEN_KEY);
   useAuthStore.setState({ user: null, status: "anonymous" });
