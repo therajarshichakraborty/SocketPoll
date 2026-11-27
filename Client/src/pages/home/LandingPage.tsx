@@ -13,6 +13,7 @@ import { MarketingFooter, MarketingHeader } from "../../components/layout/Market
 import { Hero } from "./sections/Hero";
 import { Stats, UseCases } from "./sections/Proof";
 import { Features } from "./sections/Features";
+import { HowItWorks } from "./sections/HowItWorks";
 import { Sparkline } from "../../components/poll";
 import { Button } from "../../components/ui/button";
 import { useDocumentTitle } from "../../lib/hooks";
@@ -31,45 +32,6 @@ export default function LandingPage() {
       <FinalCta />
       <MarketingFooter />
     </div>
-  );
-}
-
-function HowItWorks() {
-  const steps = [
-    {
-      n: "01",
-      t: "Write your question",
-      d: "Add up to 20 questions with up to 10 options each. Preview exactly what voters will see.",
-    },
-    {
-      n: "02",
-      t: "Share the link",
-      d: "Drop it in Slack, a slide or a chat. Voters open it on any device — no app, no sign-up.",
-    },
-    {
-      n: "03",
-      t: "Watch it come in",
-      d: "Bars move as votes land. Close it when you're done, export the results, move on.",
-    },
-  ];
-  return (
-    <section id="how" className="scroll-mt-20 border-t border-border">
-      <div className="mx-auto max-w-6xl px-5 py-24">
-        <p className="font-mono text-xs uppercase tracking-[0.14em] text-brand">How it works</p>
-        <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
-          Live in under a minute.
-        </h2>
-        <ol className="mt-12 grid gap-px overflow-hidden rounded-xl bg-border shadow-card md:grid-cols-3">
-          {steps.map((s) => (
-            <li key={s.n} className="bg-card p-7">
-              <span className="font-mono text-sm text-muted-foreground">{s.n}</span>
-              <h3 className="mt-6 text-base font-semibold">{s.t}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{s.d}</p>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
   );
 }
 
