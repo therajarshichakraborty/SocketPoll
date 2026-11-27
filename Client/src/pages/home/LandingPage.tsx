@@ -14,6 +14,7 @@ import { Hero } from "./sections/Hero";
 import { Stats, UseCases } from "./sections/Proof";
 import { Features } from "./sections/Features";
 import { HowItWorks } from "./sections/HowItWorks";
+import { Realtime } from "./sections/Realtime";
 import { Sparkline } from "../../components/poll";
 import { Button } from "../../components/ui/button";
 import { useDocumentTitle } from "../../lib/hooks";
@@ -29,6 +30,7 @@ export default function LandingPage() {
       <Stats />
       <Features />
       <HowItWorks />
+      <Realtime />
       <FinalCta />
       <MarketingFooter />
     </div>
