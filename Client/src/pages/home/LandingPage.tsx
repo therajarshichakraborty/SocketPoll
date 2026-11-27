@@ -12,6 +12,7 @@ import {
 import { MarketingFooter, MarketingHeader } from "../../components/layout/Marketing";
 import { Hero } from "./sections/Hero";
 import { Stats, UseCases } from "./sections/Proof";
+import { Features } from "./sections/Features";
 import { Sparkline } from "../../components/poll";
 import { Button } from "../../components/ui/button";
 import { useDocumentTitle } from "../../lib/hooks";
@@ -30,134 +31,6 @@ export default function LandingPage() {
       <FinalCta />
       <MarketingFooter />
     </div>
-  );
-}
-
-function Tile({
-  icon,
-  title,
-  body,
-  className,
-  children,
-}: {
-  icon: React.ReactNode;
-  title: string;
-  body: string;
-  className?: string;
-  children?: React.ReactNode;
-}) {
-  return (
-    <div
-      className={cn(
-        "group relative flex flex-col overflow-hidden rounded-xl bg-card p-6 shadow-card",
-        className,
-      )}
-    >
-      <div className="flex size-8 items-center justify-center rounded-md border border-border bg-muted/60 text-foreground [&_svg]:size-4">
-        {icon}
-      </div>
-      <h3 className="mt-5 text-[15px] font-semibold">{title}</h3>
-      <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{body}</p>
-      {children && <div className="mt-6 flex-1">{children}</div>}
-    </div>
-  );
-}
-
-function Features() {
-  return (
-    <section id="features" className="scroll-mt-20">
-      <div className="mx-auto max-w-6xl px-5 py-24">
-        <div className="max-w-2xl">
-          <p className="font-mono text-xs uppercase tracking-[0.14em] text-brand">Product</p>
-          <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
-            Everything a live poll needs. Nothing it doesn't.
-          </h2>
-          <p className="mt-4 text-muted-foreground">
-            Built for stand-ups, all-hands, lectures and streams — anywhere you need a quick, honest
-            read of the room.
-          </p>
-        </div>
-
-        <div className="mt-12 grid gap-4 md:grid-cols-3">
-          <Tile
-            className="md:col-span-2"
-            icon={<Radio />}
-            title="Results that move"
-            body="Every vote is broadcast over WebSockets to everyone watching. Bursts are coalesced, so a viral poll stays smooth for viewers and cheap for the database."
-          >
-            <div className="space-y-2">
-              {[
-                ["Feature-flag rollout", 46, true],
-                ["Ship it Friday", 22, false],
-                ["Wait for QA sign-off", 18, false],
-              ].map(([t, p, lead]) => (
-                <div
-                  key={t as string}
-                  className="relative overflow-hidden rounded-md border border-border px-3 py-2 text-sm"
-                >
-                  <div
-                    className={cn(
-                      "absolute inset-y-0 left-0",
-                      lead ? "bg-brand/[0.14]" : "bg-muted",
-                    )}
-                    style={{ width: `${p}%` }}
-                  />
-                  <div className="relative flex justify-between">
-                    <span className={cn(lead && "font-medium")}>{t}</span>
-                    <span className="tabular font-medium">{p}%</span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </Tile>
-
-          <Tile
-            icon={<ShieldCheck />}
-            title="One person, one vote"
-            body="Duplicate ballots are rejected by a unique index — not just a client check — so results hold up even under concurrent submits."
-          >
-            <div className="rounded-md border border-border bg-muted/40 p-3 font-mono text-2xs leading-relaxed text-muted-foreground">
-              <span className="text-success">201</span> POST /polls/…/vote
-              <br />
-              <span className="text-warning">409</span> POST /polls/…/vote
-              <br />
-              <span className="text-foreground">↳ already responded</span>
-            </div>
-          </Tile>
-
-          <Tile
-            icon={<Fingerprint />}
-            title="Anonymous or signed-in"
-            body="Open a poll to anyone with the link, or require sign-in for one response per account."
-          />
-          <Tile
-            icon={<BarChart3 />}
-            title="Analytics you'll actually read"
-            body="Hourly and daily response timelines, completion rate, and who's watching right now."
-          >
-            <Sparkline values={[2, 4, 3, 6, 5, 9, 7, 12, 10, 15, 13, 18]} className="h-12" />
-          </Tile>
-          <Tile
-            icon={<CalendarClock />}
-            title="Closes itself"
-            body="Set an expiry and the poll stops accepting votes on time — or close and reopen it by hand."
-          />
-        </div>
-
-        <div className="mt-4 grid gap-4 md:grid-cols-2">
-          <Tile
-            icon={<Download />}
-            title="Export in one click"
-            body="Download results as CSV for the board deck, the retro doc or your own analysis."
-          />
-          <Tile
-            icon={<Zap />}
-            title="Fast to make"
-            body={`Keyboard-first builder with a live preview. Enter adds an option, ${modKey}+Enter publishes.`}
-          />
-        </div>
-      </div>
-    </section>
   );
 }
 
