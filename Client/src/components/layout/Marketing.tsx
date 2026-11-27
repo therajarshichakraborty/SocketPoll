@@ -314,7 +314,11 @@ function MobileMenu({ authed, onClose }: { authed: boolean; onClose: () => void 
       <div className="mx-auto max-w-6xl px-5 pb-6 pt-2">
         <ul className="divide-y divide-border">
           {links.map((l, i) => (
-            <li key={l.label} className="animate-fade-down" style={{ animationDelay: `${i * 40}ms` }}>
+            <li
+              key={l.label}
+              className="animate-fade-down"
+              style={{ animationDelay: `${i * 40}ms` }}
+            >
               <SmartLink
                 href={l.href}
                 onClick={onClose}
@@ -383,7 +387,11 @@ export function MarketingHeader() {
               <Github className="size-4" />
             </a>
             {authed ? (
-              <Button asChild size="sm" className="group hidden h-9 rounded-full px-4 md:inline-flex">
+              <Button
+                asChild
+                size="sm"
+                className="group hidden h-9 rounded-full px-4 md:inline-flex"
+              >
                 <Link to="/dashboard">
                   Dashboard
                   <ArrowRight className="transition-transform duration-300 ease-out-expo group-hover:translate-x-0.5" />

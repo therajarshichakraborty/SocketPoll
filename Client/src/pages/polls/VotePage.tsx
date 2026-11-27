@@ -41,8 +41,7 @@ export default function VotePage() {
           setVoted(true);
           try {
             setMyAnswers(JSON.parse(localStorage.getItem(answersKey(pollId)) ?? "{}"));
-          } catch {
-          }
+          } catch {}
         }
       })
       .catch((err) =>
@@ -121,8 +120,7 @@ export default function VotePage() {
       try {
         await navigator.share({ title: poll?.title, url });
         return;
-      } catch {
-      }
+      } catch {}
     }
     (await copyToClipboard(url)) ? toast.success("Link copied") : toast.error("Couldn't copy link");
   };
@@ -131,7 +129,6 @@ export default function VotePage() {
 
   return (
     <div className="relative min-h-screen">
-
       <header className="relative mx-auto flex h-14 max-w-2xl items-center justify-between px-5">
         <Logo />
         <div className="flex items-center gap-2">

@@ -23,13 +23,21 @@ export default {
         background: hsl("background"),
         foreground: hsl("foreground"),
         primary: { DEFAULT: hsl("primary"), foreground: hsl("primary-foreground") },
-        brand: { DEFAULT: hsl("brand"), foreground: hsl("brand-foreground"), soft: hsl("brand-soft") },
+        brand: {
+          DEFAULT: hsl("brand"),
+          foreground: hsl("brand-foreground"),
+          soft: hsl("brand-soft"),
+        },
         muted: { DEFAULT: hsl("muted"), foreground: hsl("muted-foreground") },
         accent: { DEFAULT: hsl("muted"), foreground: hsl("foreground") },
         card: { DEFAULT: hsl("card"), foreground: hsl("foreground") },
         success: { DEFAULT: hsl("success"), soft: hsl("success-soft") },
         warning: { DEFAULT: hsl("warning"), soft: hsl("warning-soft") },
-        destructive: { DEFAULT: hsl("destructive"), foreground: "#fff", soft: hsl("destructive-soft") },
+        destructive: {
+          DEFAULT: hsl("destructive"),
+          foreground: "#fff",
+          soft: hsl("destructive-soft"),
+        },
       },
       borderRadius: {
         xl: "14px",
@@ -42,8 +50,7 @@ export default {
         card: "0 1px 2px 0 hsl(var(--shadow) / 0.04), 0 0 0 1px hsl(var(--border))",
         elevated:
           "0 0 0 1px hsl(var(--border)), 0 4px 8px -2px hsl(var(--shadow) / 0.06), 0 16px 32px -8px hsl(var(--shadow) / 0.12)",
-        button:
-          "inset 0 1px 0 0 hsl(0 0% 100% / 0.12), 0 1px 2px 0 hsl(var(--shadow) / 0.2)",
+        button: "inset 0 1px 0 0 hsl(0 0% 100% / 0.12), 0 1px 2px 0 hsl(var(--shadow) / 0.2)",
       },
       keyframes: {
         "fade-in": { from: { opacity: "0" }, to: { opacity: "1" } },

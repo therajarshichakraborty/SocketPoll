@@ -142,45 +142,45 @@ export function Hero() {
         </div>
 
         <div className="relative mx-auto mt-16 max-w-3xl animate-fade-up [animation-delay:400ms]">
-              <FloatingChip className="-left-60 top-28">
-                <span className="flex size-7 items-center justify-center rounded-lg bg-success-soft text-success">
-                  <CheckCircle2 className="size-4" />
+          <FloatingChip className="-left-60 top-28">
+            <span className="flex size-7 items-center justify-center rounded-lg bg-success-soft text-success">
+              <CheckCircle2 className="size-4" />
+            </span>
+            <span>
+              <span className="block font-medium">Vote delivered</span>
+              <span className="text-muted-foreground">
+                to 42 screens in <LatencyChip />
+              </span>
+            </span>
+          </FloatingChip>
+          <FloatingChip className="-right-60 top-56" delay={1200}>
+            <span className="flex -space-x-1.5">
+              {["A", "M", "K"].map((l, i) => (
+                <span
+                  key={l}
+                  className="flex size-6 items-center justify-center rounded-full border-2 border-card bg-muted text-2xs font-semibold"
+                  style={{ zIndex: 3 - i }}
+                >
+                  {l}
                 </span>
-                <span>
-                  <span className="block font-medium">Vote delivered</span>
-                  <span className="text-muted-foreground">
-                    to 42 screens in <LatencyChip />
-                  </span>
-                </span>
-              </FloatingChip>
-              <FloatingChip className="-right-60 top-56" delay={1200}>
-                <span className="flex -space-x-1.5">
-                  {["A", "M", "K"].map((l, i) => (
-                    <span
-                      key={l}
-                      className="flex size-6 items-center justify-center rounded-full border-2 border-card bg-muted text-2xs font-semibold"
-                      style={{ zIndex: 3 - i }}
-                    >
-                      {l}
-                    </span>
-                  ))}
-                </span>
-                <span>
-                  <span className="block font-medium">Live presence</span>
-                  <span className="text-muted-foreground">See who is watching</span>
-                </span>
-              </FloatingChip>
-              <FloatingChip className="-left-56 bottom-20" delay={2400}>
-                <span className="flex size-7 items-center justify-center rounded-lg bg-warning-soft text-warning">
-                  <Clock3 className="size-4" />
-                </span>
-                <span>
-                  <span className="block font-medium">Auto-closes</span>
-                  <span className="text-muted-foreground">
-                    in <Countdown />
-                  </span>
-                </span>
-              </FloatingChip>
+              ))}
+            </span>
+            <span>
+              <span className="block font-medium">Live presence</span>
+              <span className="text-muted-foreground">See who is watching</span>
+            </span>
+          </FloatingChip>
+          <FloatingChip className="-left-56 bottom-20" delay={2400}>
+            <span className="flex size-7 items-center justify-center rounded-lg bg-warning-soft text-warning">
+              <Clock3 className="size-4" />
+            </span>
+            <span>
+              <span className="block font-medium">Auto-closes</span>
+              <span className="text-muted-foreground">
+                in <Countdown />
+              </span>
+            </span>
+          </FloatingChip>
           <div className="absolute -inset-4 rounded-[28px] border border-border bg-muted/40 sm:-inset-6" />
           <Tilt className="relative">
             <ProductPreview interactive />

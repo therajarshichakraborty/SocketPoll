@@ -1,14 +1,6 @@
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import {
-  ChevronsUpDown,
-  LayoutGrid,
-  LogOut,
-  Menu,
-  Plus,
-  X,
-  ExternalLink,
-} from "lucide-react";
+import { ChevronsUpDown, LayoutGrid, LogOut, Menu, Plus, X, ExternalLink } from "lucide-react";
 import { Logo } from "../brand";
 import { Button } from "../ui/button";
 import { Avatar, Kbd } from "../ui/index";

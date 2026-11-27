@@ -7,7 +7,18 @@ import type { QuestionResult } from "../lib/types";
 
 const OPTIONS = ["Ship it Friday", "Wait for QA sign-off", "Feature-flag rollout", "Next sprint"];
 const WEIGHTS = [0.22, 0.18, 0.46, 0.14];
-const VOTERS = ["Aarav", "Maya", "Kenji", "Sofia", "Ishaan", "Lena", "Omar", "Priya", "Noah", "Zara"];
+const VOTERS = [
+  "Aarav",
+  "Maya",
+  "Kenji",
+  "Sofia",
+  "Ishaan",
+  "Lena",
+  "Omar",
+  "Priya",
+  "Noah",
+  "Zara",
+];
 
 function pct(votes: number[]) {
   const total = votes.reduce((a, b) => a + b, 0) || 1;
@@ -176,7 +187,9 @@ export function ProductPreview({
                   <span
                     className={cn(
                       "inline-flex size-5 shrink-0 items-center justify-center rounded-full text-2xs font-semibold",
-                      activity.you ? "bg-primary text-primary-foreground" : "bg-muted text-foreground",
+                      activity.you
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-muted text-foreground",
                     )}
                   >
                     {activity.name[0]}

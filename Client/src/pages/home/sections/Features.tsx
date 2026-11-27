@@ -52,7 +52,9 @@ function LiveBars() {
   useInterval(
     () =>
       setValues((v) => {
-        const next = v.map((x) => Math.max(8, Math.min(70, x + Math.round(Math.random() * 14 - 7))));
+        const next = v.map((x) =>
+          Math.max(8, Math.min(70, x + Math.round(Math.random() * 14 - 7))),
+        );
         const total = next.reduce((a, b) => a + b, 0);
         return next.map((x) => Math.round((x / total) * 100));
       }),
@@ -231,7 +233,10 @@ function ExportButton() {
   const [state, setState] = useState<"idle" | "busy" | "done">("idle");
   useEffect(() => {
     if (state === "idle") return;
-    const id = setTimeout(() => setState(state === "busy" ? "done" : "idle"), state === "busy" ? 900 : 1800);
+    const id = setTimeout(
+      () => setState(state === "busy" ? "done" : "idle"),
+      state === "busy" ? 900 : 1800,
+    );
     return () => clearTimeout(id);
   }, [state]);
   return (

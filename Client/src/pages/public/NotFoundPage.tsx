@@ -13,7 +13,9 @@ export default function NotFoundPage() {
       </header>
       <main className="relative flex flex-1 flex-col items-center justify-center px-5 pb-24 text-center">
         <p className="font-mono text-sm text-brand">404</p>
-        <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">This page doesn't exist</h1>
+        <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
+          This page doesn't exist
+        </h1>
         <p className="mt-3 max-w-sm text-muted-foreground">
           The link may be broken, or the page may have been moved.
         </p>

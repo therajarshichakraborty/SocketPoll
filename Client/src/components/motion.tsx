@@ -116,7 +116,10 @@ export function Tilt({
       ref={ref}
       onPointerMove={onMove}
       onPointerLeave={reset}
-      className={cn("transition-transform duration-500 ease-out-expo will-change-transform", className)}
+      className={cn(
+        "transition-transform duration-500 ease-out-expo will-change-transform",
+        className,
+      )}
     >
       {children}
     </div>
@@ -169,7 +172,8 @@ export function Marquee({
       className={cn("group/marquee relative flex overflow-hidden", className)}
       style={{
         maskImage: "linear-gradient(to right, transparent, black 12%, black 88%, transparent)",
-        WebkitMaskImage: "linear-gradient(to right, transparent, black 12%, black 88%, transparent)",
+        WebkitMaskImage:
+          "linear-gradient(to right, transparent, black 12%, black 88%, transparent)",
       }}
     >
       <div

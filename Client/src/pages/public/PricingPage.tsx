@@ -16,7 +16,12 @@ const TIERS = [
     price: { monthly: "₹0", annual: "₹0" },
     unit: "forever",
     cta: "Get started",
-    features: ["Up to 5 active polls", "Unlimited responses", "Live results & presence", "Response timeline"],
+    features: [
+      "Up to 5 active polls",
+      "Unlimited responses",
+      "Live results & presence",
+      "Response timeline",
+    ],
   },
   {
     name: "Individual",
@@ -39,7 +44,12 @@ const TIERS = [
     price: { monthly: "Custom", annual: "Custom" },
     unit: "billed annually",
     cta: "Contact sales",
-    features: ["Unlimited active polls", "Custom branding & domains", "SSO & advanced security", "Dedicated success manager"],
+    features: [
+      "Unlimited active polls",
+      "Custom branding & domains",
+      "SSO & advanced security",
+      "Dedicated success manager",
+    ],
   },
 ];
 
@@ -74,9 +84,12 @@ export default function PricingPage() {
       <section className="relative overflow-hidden">
         <div className="relative mx-auto max-w-6xl px-5 pb-12 pt-16 text-center sm:pt-24">
           <p className="font-mono text-xs uppercase tracking-[0.14em] text-brand">Pricing</p>
-          <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">Simple, predictable pricing</h1>
+          <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">
+            Simple, predictable pricing
+          </h1>
           <p className="mx-auto mt-4 max-w-lg text-muted-foreground">
-            Start free. Upgrade when your polls outgrow the basics. Voters never pay, and never need an account.
+            Start free. Upgrade when your polls outgrow the basics. Voters never pay, and never need
+            an account.
           </p>
           <div className="mt-8 flex items-center justify-center gap-3">
             <Segmented<Billing>
@@ -87,7 +100,9 @@ export default function PricingPage() {
                 { value: "annual", label: "Annual" },
               ]}
             />
-            <span className="rounded-full bg-success-soft px-2 py-0.5 text-xs font-medium text-success">Save 20%</span>
+            <span className="rounded-full bg-success-soft px-2 py-0.5 text-xs font-medium text-success">
+              Save 20%
+            </span>
           </div>
         </div>
       </section>
@@ -110,7 +125,9 @@ export default function PricingPage() {
               <h2 className="text-base font-semibold">{t.name}</h2>
               <p className="mt-1 text-sm text-muted-foreground">{t.blurb}</p>
               <div className="mt-6 flex items-baseline gap-2">
-                <span className="tabular text-4xl font-semibold tracking-tight">{t.price[billing]}</span>
+                <span className="tabular text-4xl font-semibold tracking-tight">
+                  {t.price[billing]}
+                </span>
                 <span className="text-sm text-muted-foreground">{t.unit}</span>
               </div>
               <Button asChild variant={t.featured ? "primary" : "outline"} className="mt-6 w-full">
@@ -121,7 +138,12 @@ export default function PricingPage() {
               <ul className="mt-6 space-y-2.5 border-t border-border pt-6 text-sm">
                 {t.features.map((f) => (
                   <li key={f} className="flex items-start gap-2.5">
-                    <Check className={cn("mt-0.5 size-4 shrink-0", t.featured ? "text-brand" : "text-muted-foreground")} />
+                    <Check
+                      className={cn(
+                        "mt-0.5 size-4 shrink-0",
+                        t.featured ? "text-brand" : "text-muted-foreground",
+                      )}
+                    />
                     {f}
                   </li>
                 ))}

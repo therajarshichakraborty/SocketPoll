@@ -11,7 +11,6 @@ import {
 import { formatNumber } from "../lib/utils";
 import type { TimelinePoint } from "../lib/types";
 
-
 function ChartTooltip({ active, payload, granularity }: any) {
   if (!active || !payload?.length) return null;
   const p = payload[0].payload as TimelinePoint;

@@ -185,8 +185,8 @@ export function Realtime() {
           </h2>
           <p className="mt-4 text-muted-foreground">
             A vote is validated, written once to PostgreSQL, then fanned out to everyone in the poll
-            room over Socket.IO. Bursts are batched so a thousand votes a second is still one
-            smooth update.
+            room over Socket.IO. Bursts are batched so a thousand votes a second is still one smooth
+            update.
           </p>
         </Reveal>
 

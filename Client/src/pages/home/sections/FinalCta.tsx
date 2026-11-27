@@ -48,7 +48,12 @@ export function FinalCta() {
           </p>
           <div className="relative mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Magnetic>
-              <Button asChild size="lg" variant="brand" className="group/btn h-12 rounded-full px-6">
+              <Button
+                asChild
+                size="lg"
+                variant="brand"
+                className="group/btn h-12 rounded-full px-6"
+              >
                 <Link to="/register">
                   Get started free
                   <ArrowRight className="transition-transform duration-300 ease-out-expo group-hover/btn:translate-x-1" />
