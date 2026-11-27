@@ -39,6 +39,7 @@
   }
 
   html {
+    scroll-behavior: smooth;
     -webkit-tap-highlight-color: transparent;
     text-rendering: optimizeLegibility;
   }
