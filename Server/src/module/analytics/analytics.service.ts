@@ -18,7 +18,6 @@ async function requireOwner(pollId: string, requesterId: string) {
   return poll;
 }
 
-/** Public aggregate results. Drafts stay private to their owner. */
 export async function getPollResultsService(pollId: string, requesterId?: string) {
   const poll = await getPollOwnerRepository(pollId);
   if (!poll || (!poll.isPublished && poll.creatorId !== requesterId)) {

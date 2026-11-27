@@ -3,14 +3,12 @@ import { ZodError } from "zod";
 import { ApiError } from "./api.error";
 import logger from "../config/logger.config";
 
-/** Postgres error codes we translate into client-facing errors. */
 export const PG = {
   UNIQUE_VIOLATION: "23505",
   FOREIGN_KEY_VIOLATION: "23503",
   INVALID_TEXT_REPRESENTATION: "22P02",
 } as const;
 
-/** Drizzle wraps driver errors; walk the cause chain to find the pg error code. */
 export function pgCode(err: unknown): string | undefined {
   let cur: any = err;
   for (let i = 0; i < 4 && cur; i++) {
@@ -37,7 +35,6 @@ export function errorHandler(err: unknown, req: Request, res: Response, _next: N
       .json({ success: false, code: err.code, message: err.message });
   }
 
-  // Body-parser errors (malformed JSON, oversized payload)
   const type = (err as any)?.type;
   if (type === "entity.parse.failed") {
     return res
@@ -71,7 +68,6 @@ export function errorHandler(err: unknown, req: Request, res: Response, _next: N
         ? {
             name: err.name,
             message: err.message,
-            // Drizzle wraps the driver error — the actionable detail lives on `cause`.
             cause: (err as any).cause?.message,
             code: pgCode(err),
             stack: err.stack,

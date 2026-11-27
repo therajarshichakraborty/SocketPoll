@@ -2,7 +2,7 @@ import { Pool } from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { env } from "./env.config";
 import logger from "./logger.config";
-import * as schema from "../../database/schema/index"; // ← add this
+import * as schema from "../../database/schema/index";
 
 const pool = new Pool({
   connectionString: env.POSTGRES_DATABASE_URL,
@@ -12,7 +12,7 @@ const pool = new Pool({
   ssl: env.NODE_ENV === "production" ? { rejectUnauthorized: false } : false,
 });
 
-export const db = drizzle(pool, { schema }); // ← add schema here
+export const db = drizzle(pool, { schema });
 export { pool };
 
 export async function connectToDB(): Promise<void> {

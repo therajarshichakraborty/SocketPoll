@@ -17,11 +17,9 @@ import { castVoteController } from "../vote/vote.controller";
 const router = Router();
 router.param("pollId", pollIdParam);
 
-// Per-IP ceiling on ballots; the DB unique index is what actually guarantees one vote per voter.
 const voteLimiter = rateLimit({ windowMs: 60_000, max: 30 });
 const writeLimiter = rateLimit({ windowMs: 60_000, max: 60 });
 
-// /me must be registered before /:pollId
 router.get("/me", authenticate, getMyPollsController);
 
 router.post("/", authenticate, writeLimiter, createPollController);

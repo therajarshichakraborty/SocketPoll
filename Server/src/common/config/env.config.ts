@@ -16,7 +16,6 @@ const envSchema = z.object({
   SMTP_PASS: z.coerce.string().optional(),
   SMTP_FROM_NAME: z.coerce.string().optional(),
   SMTP_FROM_EMAIL: z.string().email().optional(),
-  /** One origin, or a comma-separated list (e.g. production + preview deployments). */
   CLIENT_URL: z
     .string()
     .min(1)
@@ -35,7 +34,6 @@ if (!parsedEnv.success) {
 
 export const env = parsedEnv.data;
 
-/** Origins allowed for CORS (HTTP + WebSocket). Local dev origins are always allowed outside production. */
 export const allowedOrigins = [
   ...env.CLIENT_URL.split(",").map((o) => o.trim().replace(/\/$/, "")),
   ...(env.NODE_ENV === "production" ? [] : ["http://localhost:3000", "http://localhost:5173"]),

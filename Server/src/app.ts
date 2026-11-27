@@ -16,7 +16,6 @@ const startedAt = Date.now();
 export function createApp(): Application {
   const app: Application = express();
 
-  // Behind Render/Railway/Vercel proxies: makes req.ip the real client (rate limiting depends on it).
   app.set("trust proxy", 1);
   app.disable("x-powered-by");
 
@@ -27,7 +26,6 @@ export function createApp(): Application {
   app.use(cookieParser());
   app.use(requestLogger);
 
-  // ── Health ────────────────────────────────────────────────────
   app.get("/health", (_req: Request, res: Response) => {
     res.json({
       status: "ok",
@@ -37,15 +35,11 @@ export function createApp(): Application {
     });
   });
 
-  // ── Routes ────────────────────────────────────────────────────
   app.use("/api/auth", authRoute);
   app.use("/api/analytics", analyticsRoutes);
-  // Poll-scoped analytics (/results, /summary, /timeline) are mounted before the generic poll
-  // router so static segments are never swallowed by `GET /:pollId`.
   app.use("/api/polls", pollAnalyticsRouter);
   app.use("/api/polls", pollRoutes);
 
-  // ── 404 ───────────────────────────────────────────────────────
   app.use((req: Request, res: Response) => {
     res.status(404).json({
       success: false,
@@ -54,7 +48,6 @@ export function createApp(): Application {
     });
   });
 
-  // ── Error handler MUST be last ────────────────────────────────
   app.use(errorHandler);
 
   return app;

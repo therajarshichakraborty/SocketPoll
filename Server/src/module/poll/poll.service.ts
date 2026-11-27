@@ -23,7 +23,6 @@ export function derivePollStatus(p: {
   return "live";
 }
 
-/** Load a poll and assert the requester owns it. */
 async function requireOwnedPoll(pollId: string, requesterId: string) {
   const poll = await getPollOwnerRepository(pollId);
   if (!poll) throw new NotFoundError("Poll");
@@ -36,16 +35,11 @@ export async function createPollService(creatorId: string, data: CreatePollDTO) 
   return { ...poll, status: derivePollStatus(poll) };
 }
 
-/**
- * Public poll view. Non-owners never see live vote counts here — results come from the
- * results endpoint after voting, so the ballot itself can't bias respondents.
- */
 export async function getPollService(pollId: string, requesterId?: string, anonymousId?: string) {
   const poll = await getPollByIdRepository(pollId);
   if (!poll) throw new NotFoundError("Poll");
 
   const isOwner = !!requesterId && poll.creatorId === requesterId;
-  // Drafts are invisible to everyone but the owner — 404 rather than leak existence.
   if (!poll.isPublished && !isOwner) throw new NotFoundError("Poll");
 
   const [existing, responseCount] = await Promise.all([

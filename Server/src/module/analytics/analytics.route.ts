@@ -9,12 +9,10 @@ import {
   getVoteTimelineController,
 } from "./analytics.controller";
 
-/** Mounted at /api/analytics — account-level analytics. */
 const router = Router();
 router.get("/overview", authenticate, getOverviewController);
 router.get("/trending", getTrendingPollsController);
 
-/** Mounted at /api/polls — analytics scoped to one poll. */
 export const pollAnalyticsRouter = Router();
 pollAnalyticsRouter.param("pollId", pollIdParam);
 pollAnalyticsRouter.get("/:pollId/results", optionalAuthenticate, getPollResultsController);

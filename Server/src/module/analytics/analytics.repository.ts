@@ -7,10 +7,6 @@ import { polls } from "../../database/schema/poll.schema";
 
 export type Granularity = "hour" | "day";
 
-/**
- * Largest-remainder rounding: integer percentages that always sum to exactly 100
- * (naive Math.round gives 33/33/33 or 34/33/34).
- */
 export function toPercentages(values: number[]): number[] {
   const total = values.reduce((a, b) => a + b, 0);
   if (total === 0) return values.map(() => 0);
@@ -34,7 +30,6 @@ export async function getTotalResponsesRepository(pollId: string) {
   return Number(row?.total ?? 0);
 }
 
-/** Per-option counts + percentages for every question, plus the response total. */
 export async function getPollResultsRepository(pollId: string) {
   const [questionRows, totalResponses] = await Promise.all([
     db.query.questions.findMany({
@@ -75,16 +70,14 @@ export async function getPollResultsRepository(pollId: string) {
   return { totalResponses, results };
 }
 
-/** Response counts in contiguous buckets — empty buckets are filled with 0 for charting. */
 export async function getVoteTimelineRepository(
   pollIds: string[],
   granularity: Granularity,
   buckets: number,
 ) {
-  const unit = sql.raw(`'${granularity}'`); // whitelisted by the validator
+  const unit = sql.raw(`'${granularity}'`);
   const step = sql.raw(`'1 ${granularity}'`);
   const span = sql.raw(`'${buckets - 1} ${granularity}'`);
-  // With no polls we still return a zero-filled series so charts render a flat baseline.
   const pollFilter = pollIds.length
     ? sql`r.poll_id in (${sql.join(
         pollIds.map((id) => sql`${id}::uuid`),
@@ -112,7 +105,6 @@ export async function getVoteTimelineRepository(
   }));
 }
 
-/** Creator-only stats layered on top of the public results. */
 export async function getPollSummaryRepository(pollId: string) {
   const hourAgo = sql`now() - interval '1 hour'`;
   const [{ totalResponses, results }, [span], [recent], [answered]] = await Promise.all([
@@ -138,7 +130,6 @@ export async function getPollSummaryRepository(pollId: string) {
     responsesLastHour: Number(recent?.total ?? 0),
     firstResponseAt: span?.first ?? null,
     lastResponseAt: span?.last ?? null,
-    /** Share of all questions that respondents actually answered (optional ones lower it). */
     completionRate:
       possibleAnswers > 0
         ? Math.round((Number(answered?.total ?? 0) / possibleAnswers) * 100)
@@ -147,7 +138,6 @@ export async function getPollSummaryRepository(pollId: string) {
   };
 }
 
-/** Account-wide numbers for the dashboard. */
 export async function getCreatorOverviewRepository(creatorId: string, days: number) {
   const now = sql`now()`;
   const myPolls = await db
@@ -230,7 +220,6 @@ export async function getCreatorOverviewRepository(creatorId: string, days: numb
   };
 }
 
-/** Published, open polls ranked by responses in the last 24h. */
 export async function getTrendingPollsRepository(limit = 10) {
   return db
     .select({

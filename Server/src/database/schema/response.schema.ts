@@ -16,7 +16,6 @@ export const responses = pgTable(
   },
   (t) => [
     index("responses_poll_created_idx").on(t.pollId, t.createdAt),
-    // One response per voter per poll — enforced by the database, not just the service layer.
     uniqueIndex("responses_poll_user_uq")
       .on(t.pollId, t.userId)
       .where(sql`${t.userId} IS NOT NULL`),

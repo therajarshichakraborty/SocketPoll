@@ -11,8 +11,6 @@ import { RegisterDTO, LoginDTO } from "./auth.dto";
 import { env } from "../../common/config/env.config";
 
 const BCRYPT_ROUNDS = 12;
-// A real hash compared against when the email doesn't exist, so login latency
-// doesn't reveal which emails are registered.
 const DUMMY_HASH = bcrypt.hashSync("timing-safe-placeholder", BCRYPT_ROUNDS);
 
 function signToken(payload: { id: string; email: string }) {
@@ -31,7 +29,6 @@ export async function registerService(data: RegisterDTO) {
     const user = await createUserRepository({ name: data.name, email: data.email, password });
     return { user, token: signToken({ id: user.id, email: user.email }) };
   } catch (err) {
-    // Two concurrent sign-ups with the same email: the unique index wins the race.
     if (pgCode(err) === PG.UNIQUE_VIOLATION) {
       throw new ConflictError("An account with this email already exists");
     }

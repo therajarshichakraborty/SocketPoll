@@ -3,10 +3,6 @@ import { getPollResultsRepository } from "../analytics/analytics.repository";
 import logger from "../../common/config/logger.config";
 import type { PollStatus } from "./poll.dto";
 
-/**
- * Votes are coalesced per poll: a burst of N votes inside the window triggers one results
- * query and one broadcast instead of N. Keeps the DB flat when a poll goes viral.
- */
 const COALESCE_MS = 250;
 const pending = new Map<string, NodeJS.Timeout>();
 

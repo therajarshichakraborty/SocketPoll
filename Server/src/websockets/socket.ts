@@ -9,10 +9,8 @@ let io: SocketServer | undefined;
 
 export const pollRoom = (pollId: string) => `poll:${pollId}`;
 
-/** Max rooms a single socket may watch at once — stops one client from fanning out. */
 const MAX_ROOMS_PER_SOCKET = 20;
 
-/** Broadcast how many clients are currently watching a poll. */
 function emitPresence(pollId: string) {
   if (!io) return;
   const viewers = io.sockets.adapter.rooms.get(pollRoom(pollId))?.size ?? 0;
@@ -26,7 +24,6 @@ export function initSocket(httpServer: HttpServer): SocketServer {
     pingTimeout: 20_000,
   });
 
-  // Auth is optional: anonymous viewers may watch public results.
   io.use((socket, next) => {
     const token = socket.handshake.auth?.token;
     if (typeof token === "string" && token) socket.data.user = verifyToken(token) ?? undefined;
@@ -50,7 +47,6 @@ export function initSocket(httpServer: HttpServer): SocketServer {
       emitPresence(pollId);
     });
 
-    // `disconnecting` still has the rooms populated; recount once the socket has left.
     socket.on("disconnecting", () => {
       const watched = [...socket.rooms].filter((r) => r.startsWith("poll:")).map((r) => r.slice(5));
       setImmediate(() => watched.forEach(emitPresence));

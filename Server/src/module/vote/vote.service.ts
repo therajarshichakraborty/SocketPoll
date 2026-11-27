@@ -24,11 +24,9 @@ export async function castVoteService(pollId: string, data: CastVoteDTO, userId?
     throw new UnauthorizedError("Sign in to respond to this poll");
   }
 
-  // Signed-in voters are tracked by account; everyone else by a client-generated id.
   const anonymousId = userId ? undefined : data.anonymousId;
   if (!userId && !anonymousId) throw new BadRequestError("anonymousId is required");
 
-  // Validate the ballot against the poll we already loaded — no extra round-trips.
   const questionsById = new Map(poll.questions.map((q) => [q.id, q]));
   for (const [questionId, optionId] of Object.entries(data.answers)) {
     const q = questionsById.get(questionId);
@@ -42,7 +40,6 @@ export async function castVoteService(pollId: string, data: CastVoteDTO, userId?
     throw new BadRequestError(`Please answer: ${missing.map((q) => q.question).join(", ")}`);
   }
 
-  // Fast path for the common duplicate; the unique index covers the concurrent case below.
   if (await findExistingResponseRepository(pollId, userId, anonymousId)) {
     throw new ConflictError(ALREADY_VOTED);
   }

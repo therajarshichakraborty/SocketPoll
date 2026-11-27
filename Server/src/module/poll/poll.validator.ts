@@ -28,7 +28,6 @@ export const createPollValidator = z.object({
   isAnonymous: z.boolean().optional().default(true),
   requireAuth: z.boolean().optional().default(false),
   expiresAt: futureDate.optional(),
-  /** Publish atomically on create instead of a second round-trip. */
   publish: z.boolean().optional().default(false),
   questions: z
     .array(questionValidator)
@@ -45,12 +44,10 @@ export const updatePollValidator = z
     description: z.string().trim().max(2000).nullable().optional(),
     isAnonymous: z.boolean().optional(),
     requireAuth: z.boolean().optional(),
-    /** `null` removes the expiry. */
     expiresAt: futureDate.nullable().optional(),
   })
   .refine((v) => Object.keys(v).length > 0, { message: "Nothing to update" });
 
-/** Query-string booleans: `z.coerce.boolean()` would turn "false" into `true`. */
 const queryBool = z.enum(["true", "false"]).transform((v) => v === "true");
 
 export const pollQueryValidator = z.object({

@@ -1,7 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
 import logger from "../config/logger.config";
 
-/** One log line per request, written after the response with status and latency. */
 export const requestLogger = (req: Request, res: Response, next: NextFunction) => {
   const start = process.hrtime.bigint();
   res.on("finish", () => {

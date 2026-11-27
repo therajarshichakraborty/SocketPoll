@@ -24,10 +24,6 @@ export async function findExistingResponseRepository(
   return null;
 }
 
-/**
- * Records a ballot atomically. A concurrent duplicate from the same voter fails on the
- * `responses_poll_*_uq` unique index and rolls the whole transaction back.
- */
 export async function castVoteRepository(
   pollId: string,
   answers: Record<string, string>,

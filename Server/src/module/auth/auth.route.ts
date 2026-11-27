@@ -5,7 +5,6 @@ import { registerController, loginController, getMeController } from "./auth.con
 
 const router = Router();
 
-// Brute-force protection on credential endpoints.
 const credentialLimiter = rateLimit({ windowMs: 15 * 60_000, max: 20 });
 
 router.post("/register", credentialLimiter, registerController);

@@ -40,7 +40,6 @@ export function authenticate(req: Request, _res: Response, next: NextFunction) {
   next();
 }
 
-/** Attaches `req.user` when a valid token is present; never rejects the request. */
 export function optionalAuthenticate(req: Request, _res: Response, next: NextFunction) {
   const token = extractToken(req);
   if (token) req.user = verifyToken(token) ?? undefined;

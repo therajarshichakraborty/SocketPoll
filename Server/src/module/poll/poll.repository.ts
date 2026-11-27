@@ -22,7 +22,6 @@ export async function createPollRepository(creatorId: string, data: CreatePollDT
       })
       .returning();
 
-    // Bulk insert: one round-trip for all questions, one for all options.
     const insertedQuestions = await tx
       .insert(questions)
       .values(
@@ -64,8 +63,6 @@ export async function getPollByIdRepository(pollId: string) {
   });
 }
 
-// Columns interpolated into sql`` render unqualified, so the outer reference is spelled out
-// explicitly — otherwise `"id"` would bind to the subquery's own table.
 const responseCountSql = sql<number>`(
   select count(*)::int from ${responses} where ${responses.pollId} = "polls"."id"
 )`;
