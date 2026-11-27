@@ -1,19 +1,13 @@
 node_modules/
-
-npm-debug.log
-yarn-debug.log
-yarn-error.log
-.env
-.env.local
-
-Ignore build artifacts or any compiled files (if you use TypeScript or other compilers)
-build/
 dist/
-.vercel
+dist-ssr/
+.vite/
+.vercel/
+*.tsbuildinfo
+*.local
 
-.idea/
-.vscode/
-node_modules/
-build/
-tmp/
-temp/
+.env
+.env.*
+!.env.example
+
+*.log
