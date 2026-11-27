@@ -1,0 +1,17 @@
+{
+  "name": "socketpoll",
+  "private": true,
+  "description": "Real-time polling platform built on WebSockets",
+  "scripts": {
+    "dev:client": "bun --cwd Client run dev",
+    "dev:server": "bun --cwd Server run dev",
+    "build:client": "bun --cwd Client run build",
+    "build:server": "bun --cwd Server run build",
+    "format": "prettier . --write",
+    "format:check": "prettier . --check"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.1",
+    "tsx": "^4.23.15"
+  }
+}
