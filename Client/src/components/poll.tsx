@@ -155,9 +155,11 @@ export function Sparkline({ values, className }: { values: number[]; className?:
 export function ResultBars({
   question,
   highlightOptionId,
+  onSelect,
 }: {
   question: QuestionResult;
   highlightOptionId?: string;
+  onSelect?: (optionId: string) => void;
 }) {
   return (
     <ul className="space-y-2">
@@ -166,9 +168,24 @@ export function ResultBars({
         return (
           <li key={opt.optionId} className="relative">
             <div
+              role={onSelect ? "button" : undefined}
+              tabIndex={onSelect ? 0 : undefined}
+              onClick={onSelect ? () => onSelect(opt.optionId) : undefined}
+              onKeyDown={
+                onSelect
+                  ? (e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        onSelect(opt.optionId);
+                      }
+                    }
+                  : undefined
+              }
               className={cn(
                 "relative overflow-hidden rounded-lg border px-3.5 py-2.5",
                 mine ? "border-foreground/25" : "border-border",
+                onSelect &&
+                  "cursor-pointer outline-none transition-[border-color,transform,box-shadow] duration-200 hover:border-border-strong hover:shadow-xs focus-visible:ring-2 focus-visible:ring-ring/40 active:scale-[0.99]",
               )}
             >
               <div

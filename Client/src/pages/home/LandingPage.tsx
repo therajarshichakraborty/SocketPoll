@@ -10,7 +10,8 @@ import {
   Zap,
 } from "lucide-react";
 import { MarketingFooter, MarketingHeader } from "../../components/layout/Marketing";
-import { ProductPreview } from "../../components/ProductPreview";
+import { Hero } from "./sections/Hero";
+import { Stats, UseCases } from "./sections/Proof";
 import { Sparkline } from "../../components/poll";
 import { Button } from "../../components/ui/button";
 import { useDocumentTitle } from "../../lib/hooks";
@@ -22,82 +23,13 @@ export default function LandingPage() {
     <div className="min-h-screen">
       <MarketingHeader />
       <Hero />
-      <Proof />
+      <UseCases />
+      <Stats />
       <Features />
       <HowItWorks />
       <FinalCta />
       <MarketingFooter />
     </div>
-  );
-}
-
-function Hero() {
-  return (
-    <section className="relative overflow-hidden">
-      <div className="pointer-events-none absolute left-1/2 top-[-180px] h-[420px] w-[820px] -translate-x-1/2 rounded-full bg-brand/[0.09] blur-3xl" />
-
-      <div className="relative mx-auto max-w-6xl px-5 pb-20 pt-16 sm:pt-24">
-        <div className="mx-auto max-w-3xl text-center animate-fade-up">
-          <Link
-            to="/register"
-            className="group inline-flex items-center gap-2 rounded-full border border-border bg-card py-1 pl-1 pr-3 text-xs font-medium shadow-xs transition-colors hover:border-border-strong"
-          >
-            <span className="rounded-full bg-brand-soft px-2 py-0.5 text-brand">New</span>
-            Live presence — see who's watching
-            <ArrowRight className="size-3 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
-          </Link>
-
-          <h1 className="mt-7 text-[40px] font-semibold leading-[1.05] tracking-[-0.035em] sm:text-[60px]">
-            Ask the room.
-            <br />
-            <span className="text-muted-foreground">Watch it answer, live.</span>
-          </h1>
-          <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-[17px]">
-            SocketPoll turns a question into a link in seconds. Results stream to every screen the
-            moment someone votes — no refresh, no spreadsheets, no setup for your audience.
-          </p>
-
-          <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <Button asChild size="lg" className="w-full sm:w-auto">
-              <Link to="/register">
-                Create a poll — free <ArrowRight />
-              </Link>
-            </Button>
-            <Button asChild size="lg" variant="outline" className="w-full sm:w-auto">
-              <a href="#how">See how it works</a>
-            </Button>
-          </div>
-          <p className="mt-4 text-xs text-muted-foreground">
-            No credit card. Voters don't need an account.
-          </p>
-        </div>
-
-        <div className="relative mx-auto mt-16 max-w-3xl animate-fade-up [animation-delay:120ms]">
-          <div className="absolute -inset-x-6 -inset-y-6 rounded-[22px] border border-border bg-card/40 backdrop-blur-sm sm:-inset-x-10" />
-          <ProductPreview className="relative" />
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function Proof() {
-  const items = [
-    { k: "~250ms", v: "from vote to every connected screen" },
-    { k: "1 vote", v: "per voter, enforced by the database" },
-    { k: "0 installs", v: "for respondents — just a link" },
-  ];
-  return (
-    <section className="border-y border-border bg-muted/30">
-      <div className="mx-auto grid max-w-6xl divide-y divide-border px-5 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-        {items.map((i) => (
-          <div key={i.k} className="px-2 py-7 sm:px-8">
-            <p className="font-mono text-2xl font-medium tracking-tight">{i.k}</p>
-            <p className="mt-1 text-sm text-muted-foreground">{i.v}</p>
-          </div>
-        ))}
-      </div>
-    </section>
   );
 }
 
