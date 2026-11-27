@@ -34,7 +34,6 @@ export default function LandingPage() {
 function Hero() {
   return (
     <section className="relative overflow-hidden">
-      <div className="pointer-events-none absolute inset-0 bg-grid mask-radial" />
       <div className="pointer-events-none absolute left-1/2 top-[-180px] h-[420px] w-[820px] -translate-x-1/2 rounded-full bg-brand/[0.09] blur-3xl" />
 
       <div className="relative mx-auto max-w-6xl px-5 pb-20 pt-16 sm:pt-24">
@@ -273,7 +272,6 @@ function FinalCta() {
   return (
     <section className="px-5 pb-24">
       <div className="relative mx-auto max-w-6xl overflow-hidden rounded-2xl bg-primary px-8 py-16 text-center text-primary-foreground sm:py-20">
-        <div className="pointer-events-none absolute inset-0 opacity-[0.07] [background-image:radial-gradient(currentColor_1px,transparent_1px)] [background-size:18px_18px]" />
         <div className="pointer-events-none absolute -bottom-40 left-1/2 h-72 w-[640px] -translate-x-1/2 rounded-full bg-brand/40 blur-3xl" />
         <h2 className="relative text-3xl font-semibold tracking-tight text-primary-foreground sm:text-4xl">
           Your next question deserves a live answer.

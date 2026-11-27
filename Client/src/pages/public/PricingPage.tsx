@@ -72,7 +72,6 @@ export default function PricingPage() {
       <MarketingHeader />
 
       <section className="relative overflow-hidden">
-        <div className="pointer-events-none absolute inset-0 bg-grid mask-radial" />
         <div className="relative mx-auto max-w-6xl px-5 pb-12 pt-16 text-center sm:pt-24">
           <p className="font-mono text-xs uppercase tracking-[0.14em] text-brand">Pricing</p>
           <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">Simple, predictable pricing</h1>

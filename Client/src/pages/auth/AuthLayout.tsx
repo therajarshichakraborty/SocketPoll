@@ -30,7 +30,6 @@ export function AuthLayout({
       </div>
 
       <div className="relative hidden overflow-hidden border-l border-border bg-muted/50 lg:block">
-        <div className="absolute inset-0 bg-dots mask-fade-b" />
         <div className="absolute -right-24 -top-24 size-[420px] rounded-full bg-brand/10 blur-3xl" />
         <div className="relative flex h-full flex-col justify-center px-12 xl:px-20">
           <div className="max-w-md">

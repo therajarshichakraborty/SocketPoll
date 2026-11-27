@@ -131,7 +131,6 @@ export default function VotePage() {
 
   return (
     <div className="relative min-h-screen">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-dots mask-fade-b opacity-70" />
 
       <header className="relative mx-auto flex h-14 max-w-2xl items-center justify-between px-5">
         <Logo />

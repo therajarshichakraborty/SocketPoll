@@ -6,19 +6,19 @@
 
 @layer base {
   :root {
-    --background: 48 12% 98%;
+    --background: 0 0% 100%;
     --card: 0 0% 100%;
-    --foreground: 24 12% 9%;
-    --muted: 45 10% 95.5%;
-    --muted-foreground: 28 6% 42%;
-    --border: 36 9% 89.5%;
-    --border-strong: 32 7% 81%;
-    --input: 36 8% 86%;
+    --foreground: 240 10% 6%;
+    --muted: 240 5% 96.5%;
+    --muted-foreground: 240 4% 42%;
+    --border: 240 6% 91%;
+    --border-strong: 240 5% 83%;
+    --input: 240 6% 88%;
     --ring: 17 88% 52%;
-    --shadow: 24 20% 10%;
+    --shadow: 240 15% 10%;
 
-    --primary: 24 12% 9%;
-    --primary-foreground: 48 20% 98%;
+    --primary: 240 10% 6%;
+    --primary-foreground: 0 0% 100%;
 
     --brand: 17 88% 52%;
     --brand-foreground: 0 0% 100%;
@@ -33,7 +33,6 @@
 
     color-scheme: light;
   }
-
 
   * {
     @apply border-border;
@@ -64,27 +63,9 @@
   :focus-visible {
     outline: none;
   }
-
 }
 
 @layer components {
-  .bg-dots {
-    background-image: radial-gradient(hsl(var(--foreground) / 0.09) 1px, transparent 1px);
-    background-size: 18px 18px;
-  }
-  .bg-grid {
-    background-image:
-      linear-gradient(to right, hsl(var(--foreground) / 0.05) 1px, transparent 1px),
-      linear-gradient(to bottom, hsl(var(--foreground) / 0.05) 1px, transparent 1px);
-    background-size: 56px 56px;
-  }
-  .mask-fade-b {
-    mask-image: linear-gradient(to bottom, black 40%, transparent);
-  }
-  .mask-radial {
-    mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, black 30%, transparent 75%);
-  }
-
   .skeleton {
     @apply rounded-md bg-muted;
     background-image: linear-gradient(

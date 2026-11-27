@@ -8,7 +8,6 @@ export default function NotFoundPage() {
   useDocumentTitle("Not found");
   return (
     <div className="relative flex min-h-screen flex-col">
-      <div className="pointer-events-none absolute inset-0 bg-grid mask-radial" />
       <header className="relative mx-auto flex h-14 w-full max-w-6xl items-center px-5">
         <Logo />
       </header>
