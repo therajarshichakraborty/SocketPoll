@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { ArrowRight, Check, CheckCircle2, Clock, Lock, Share2, Users } from "lucide-react";
-import { Logo, ThemeToggle } from "../../components/brand";
+import { Logo } from "../../components/brand";
 import { Button } from "../../components/ui/button";
 import { Card, Skeleton } from "../../components/ui/index";
 import { LiveIndicator, ResultBars, StatusBadge } from "../../components/poll";
@@ -143,7 +143,6 @@ export default function VotePage() {
               className="hidden sm:inline-flex"
             />
           )}
-          <ThemeToggle />
         </div>
       </header>
 

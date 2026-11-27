@@ -1,4 +1,4 @@
-import { Logo, ThemeToggle } from "../../components/brand";
+import { Logo } from "../../components/brand";
 import { ProductPreview } from "../../components/ProductPreview";
 
 export function AuthLayout({
@@ -17,7 +17,6 @@ export function AuthLayout({
       <div className="flex flex-col px-6 py-6 sm:px-10">
         <div className="flex items-center justify-between">
           <Logo />
-          <ThemeToggle />
         </div>
 
         <div className="mx-auto flex w-full max-w-[360px] flex-1 flex-col justify-center py-12 animate-fade-up">
@@ -30,7 +29,7 @@ export function AuthLayout({
         <p className="text-xs text-muted-foreground">© {new Date().getFullYear()} SocketPoll</p>
       </div>
 
-      <div className="relative hidden overflow-hidden border-l border-border bg-muted/50 lg:block dark:bg-card/40">
+      <div className="relative hidden overflow-hidden border-l border-border bg-muted/50 lg:block">
         <div className="absolute inset-0 bg-dots mask-fade-b" />
         <div className="absolute -right-24 -top-24 size-[420px] rounded-full bg-brand/10 blur-3xl" />
         <div className="relative flex h-full flex-col justify-center px-12 xl:px-20">

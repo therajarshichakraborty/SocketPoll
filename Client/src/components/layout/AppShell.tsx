@@ -5,9 +5,7 @@ import {
   LayoutGrid,
   LogOut,
   Menu,
-  Moon,
   Plus,
-  Sun,
   X,
   ExternalLink,
 } from "lucide-react";
@@ -24,7 +22,6 @@ import {
 } from "../ui/overlay";
 import { StatusDot } from "../poll";
 import { useAuthStore } from "../../store/auth.store";
-import { useThemeStore } from "../../store/theme.store";
 import { usePollsIndex } from "../../store/polls.store";
 import { cn, initials } from "../../lib/utils";
 import { useHotkey } from "../../lib/hooks";
@@ -62,7 +59,6 @@ function NavItem({
 function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const navigate = useNavigate();
   const { user, logout } = useAuthStore();
-  const { theme, toggle } = useThemeStore();
   const { items, load } = usePollsIndex();
   const location = useLocation();
 
@@ -144,10 +140,6 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           </DropdownTrigger>
           <DropdownContent align="start" side="top" className="w-[232px]">
             <DropdownLabel>{user?.email}</DropdownLabel>
-            <DropdownItem onSelect={toggle}>
-              {theme === "dark" ? <Sun /> : <Moon />}
-              {theme === "dark" ? "Light mode" : "Dark mode"}
-            </DropdownItem>
             <DropdownItem onSelect={() => window.open("/", "_blank")}>
               <ExternalLink /> Marketing site
             </DropdownItem>
@@ -179,7 +171,7 @@ export function AppShell() {
 
   return (
     <div className="min-h-screen bg-background">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 border-r border-border bg-muted/40 lg:block dark:bg-background">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 border-r border-border bg-muted/40 lg:block">
         <Sidebar />
       </aside>
 

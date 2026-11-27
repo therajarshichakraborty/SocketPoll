@@ -174,7 +174,7 @@ export function ResultBars({
               <div
                 className={cn(
                   "absolute inset-y-0 left-0 transition-[width] duration-700 ease-out-expo",
-                  opt.isLeading ? "bg-brand/[0.13] dark:bg-brand/[0.16]" : "bg-muted",
+                  opt.isLeading ? "bg-brand/[0.13]" : "bg-muted",
                 )}
                 style={{ width: `${opt.percentage}%` }}
               />

@@ -34,34 +34,6 @@
     color-scheme: light;
   }
 
-  .dark {
-    --background: 30 7% 4.5%;
-    --card: 30 5% 7%;
-    --foreground: 40 14% 94%;
-    --muted: 30 5% 10.5%;
-    --muted-foreground: 35 5% 58%;
-    --border: 30 5% 14%;
-    --border-strong: 30 4% 21%;
-    --input: 30 4% 18%;
-    --ring: 19 95% 56%;
-    --shadow: 0 0% 0%;
-
-    --primary: 40 14% 94%;
-    --primary-foreground: 30 7% 6%;
-
-    --brand: 19 95% 56%;
-    --brand-foreground: 0 0% 100%;
-    --brand-soft: 18 55% 11%;
-
-    --success: 152 58% 48%;
-    --success-soft: 152 40% 10%;
-    --warning: 38 92% 56%;
-    --warning-soft: 38 50% 10%;
-    --destructive: 0 72% 60%;
-    --destructive-soft: 0 45% 11%;
-
-    color-scheme: dark;
-  }
 
   * {
     @apply border-border;
@@ -93,9 +65,6 @@
     outline: none;
   }
 
-  .dark input[type="datetime-local"]::-webkit-calendar-picker-indicator {
-    filter: invert(0.8);
-  }
 }
 
 @layer components {

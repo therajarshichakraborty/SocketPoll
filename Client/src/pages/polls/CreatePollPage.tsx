@@ -255,7 +255,7 @@ export default function CreatePollPage() {
               disabled={!!submitting}
             >
               Publish{" "}
-              <Kbd className="ml-1 border-white/15 bg-white/10 text-primary-foreground/70 dark:border-black/10 dark:bg-black/5">
+              <Kbd className="ml-1 border-white/15 bg-white/10 text-primary-foreground/70">
                 {modKey} ↵
               </Kbd>
             </Button>

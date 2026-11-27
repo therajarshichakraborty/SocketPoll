@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
-import { Logo, ThemeToggle } from "../brand";
+import { Logo } from "../brand";
 import { Button } from "../ui/button";
 import { useAuthStore } from "../../store/auth.store";
 import { cn } from "../../lib/utils";
@@ -54,7 +54,6 @@ export function MarketingHeader() {
           </nav>
         </div>
         <div className="flex items-center gap-1.5">
-          <ThemeToggle />
           {status === "authenticated" ? (
             <Button asChild size="sm">
               <Link to="/dashboard">

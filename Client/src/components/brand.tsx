@@ -1,9 +1,5 @@
 import { Link } from "react-router-dom";
-import { Moon, Sun } from "lucide-react";
 import { cn } from "../lib/utils";
-import { useThemeStore } from "../store/theme.store";
-import { Button } from "./ui/button";
-import { Tooltip } from "./ui/overlay";
 
 export function LogoMark({ className }: { className?: string }) {
   return (
@@ -42,22 +38,5 @@ export function Logo({ to = "/", className }: { to?: string; className?: string 
       <LogoMark className="transition-transform duration-300 ease-out-expo group-hover:-rotate-6" />
       <span className="text-[15px] font-semibold tracking-tight">SocketPoll</span>
     </Link>
-  );
-}
-
-export function ThemeToggle({ className }: { className?: string }) {
-  const { theme, toggle } = useThemeStore();
-  return (
-    <Tooltip content={theme === "dark" ? "Light mode" : "Dark mode"}>
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        onClick={toggle}
-        className={className}
-        aria-label="Toggle theme"
-      >
-        {theme === "dark" ? <Sun /> : <Moon />}
-      </Button>
-    </Tooltip>
   );
 }

@@ -175,7 +175,7 @@ export const Switch = React.forwardRef<
     )}
     {...props}
   >
-    <SwitchPrimitive.Thumb className="pointer-events-none block size-4 rounded-full bg-white shadow-sm ring-0 transition-transform duration-200 ease-out-expo data-[state=checked]:translate-x-4 data-[state=unchecked]:translate-x-0.5 dark:data-[state=checked]:bg-primary-foreground" />
+    <SwitchPrimitive.Thumb className="pointer-events-none block size-4 rounded-full bg-white shadow-sm ring-0 transition-transform duration-200 ease-out-expo data-[state=checked]:translate-x-4 data-[state=unchecked]:translate-x-0.5" />
   </SwitchPrimitive.Root>
 ));
 Switch.displayName = "Switch";
@@ -240,7 +240,7 @@ export function Avatar({ label, className }: { label: string; className?: string
   return (
     <span
       className={cn(
-        "inline-flex size-7 shrink-0 select-none items-center justify-center rounded-full bg-gradient-to-br from-stone-200 to-stone-300 text-2xs font-semibold text-stone-700 ring-1 ring-inset ring-black/5 dark:from-stone-700 dark:to-stone-800 dark:text-stone-200 dark:ring-white/10",
+        "inline-flex size-7 shrink-0 select-none items-center justify-center rounded-full bg-gradient-to-br from-stone-200 to-stone-300 text-2xs font-semibold text-stone-700 ring-1 ring-inset ring-black/5",
         className,
       )}
     >

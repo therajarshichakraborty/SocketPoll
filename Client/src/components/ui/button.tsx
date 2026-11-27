@@ -18,7 +18,7 @@ const buttonVariants = cva(
         brand: "bg-brand text-brand-foreground shadow-button hover:bg-brand/90",
         outline:
           "border border-border bg-card text-foreground shadow-xs hover:border-border-strong hover:bg-muted/60",
-        secondary: "bg-muted text-foreground hover:bg-muted/70 dark:hover:bg-muted/80",
+        secondary: "bg-muted text-foreground hover:bg-muted/70",
         ghost: "text-muted-foreground hover:bg-muted hover:text-foreground",
         destructive:
           "bg-destructive text-destructive-foreground shadow-button hover:bg-destructive/90",
