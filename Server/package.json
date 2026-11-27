@@ -1,5 +1,5 @@
 {
-  "name": "Pulseboard-Server",
+  "name": "socketpoll-server",
   "version": "1.0.0",
   "private": true,
   "scripts": {
@@ -18,8 +18,8 @@
   },
   "keywords": [],
   "author": "Rajarshi Chakraborty",
-  "license": "ISC",
-  "description": "A real-time polling application using websockets",
+  "license": "MIT",
+  "description": "REST and WebSocket API for SocketPoll",
   "dependencies": {
     "bcryptjs": "^3.0.3",
     "cookie-parser": "^1.4.7",

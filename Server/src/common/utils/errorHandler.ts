@@ -9,11 +9,13 @@ export const PG = {
   INVALID_TEXT_REPRESENTATION: "22P02",
 } as const;
 
+type ErrorLike = { code?: unknown; cause?: unknown; type?: unknown; message?: unknown };
+
 export function pgCode(err: unknown): string | undefined {
-  let cur: any = err;
+  let cur = err as ErrorLike | undefined;
   for (let i = 0; i < 4 && cur; i++) {
     if (typeof cur.code === "string" && /^[0-9A-Z]{5}$/.test(cur.code)) return cur.code;
-    cur = cur.cause;
+    cur = cur.cause as ErrorLike | undefined;
   }
   return undefined;
 }
@@ -35,7 +37,7 @@ export function errorHandler(err: unknown, req: Request, res: Response, _next: N
       .json({ success: false, code: err.code, message: err.message });
   }
 
-  const type = (err as any)?.type;
+  const type = (err as ErrorLike | undefined)?.type;
   if (type === "entity.parse.failed") {
     return res
       .status(400)
@@ -68,7 +70,7 @@ export function errorHandler(err: unknown, req: Request, res: Response, _next: N
         ? {
             name: err.name,
             message: err.message,
-            cause: (err as any).cause?.message,
+            cause: ((err as ErrorLike).cause as ErrorLike | undefined)?.message,
             code: pgCode(err),
             stack: err.stack,
           }
